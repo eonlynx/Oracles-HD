@@ -553,6 +553,14 @@ Acceptance:
 
 ### Block B — Generic entity adapter and complete spawn
 
+**Status: implemented (2026-11-30); live verification pending.** Static
+coverage after full map regeneration: 563 enemy, 226 item, 126 part and 496
+NPC/interaction placements. `ObjOracleEnemy` uses the native component stack and
+catalog animation; NPCs expose `InteractComponent`; parts/items use
+`ObjOracleProp`. Known gap: treasure ids are not yet mapped to
+`treasureObjectData` OAM, so most item placements are invisible. Random enemies
+use provisional room-centre positions until Block C's native RNG.
+
 **Goal:** every placement exists as a native DX-HD object with body, draw,
 shadow, animation, collision and interaction as required.
 

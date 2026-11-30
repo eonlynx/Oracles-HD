@@ -52,7 +52,21 @@ deterministic palette-0 placeholder until Block D applies the room palette.
 `ENEMY_MAPPING.md` remains the per-ID classification; `FULL_PORT_PLAN.md`
 supersedes older coverage counts where they disagree.
 
-The next gate is **Block B (generic adapter + complete spawn)**, not Block A.
+### Block B implementation (live verification pending)
+
+- `ObjOracleEnemy` is the generic native host: body, draw, shadow, hittable,
+  damage, pushable and catalog-driven animation. `oracleEnemy` is emitted for
+  every enemy with a stat row; random enemies use a provisional room-centre
+  position until Block C's native RNG.
+- `ObjOracleSprite` now exposes `InteractComponent` for NPCs.
+- `ObjOracleProp` renders part/item catalog frames with native draw/shadow.
+- Static coverage after regenerating all maps: 563 enemy, 226 item, 126 part
+  and 496 NPC/interaction placements.
+- Build is green, but **live gameplay verification is deferred** at the user's
+  request. Known gap: treasure ids are not yet mapped to
+  `treasureObjectData` OAM, so most `oracleItem` placements are invisible.
+
+The next gate is live Block B verification, then **Block C (literal AI/combat)**.
 
 ## 1. Engine and platform
 

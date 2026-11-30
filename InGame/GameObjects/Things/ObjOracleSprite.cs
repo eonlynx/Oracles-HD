@@ -181,11 +181,25 @@ namespace ProjectZ.InGame.GameObjects.Things
                 AddComponent(CollisionComponent.Index, _collision);
             }
 
+            // Oracle actors are interactable through the native interaction
+            // pass. Script/dialog dispatch is Block D; the component is wired
+            // now so NPCs are no longer inert props.
+            AddComponent(InteractComponent.Index, new InteractComponent(
+                new CBox(EntityPosition, bodyX, bodyY, 0,
+                    bodyWidth, bodyHeight, 16), OnInteract));
+
             if (requiresEntryDirection >= 0)
                 _sprite.IsVisible = false;
 
             if (_frames.Length > 1)
                 AddComponent(UpdateComponent.Index, new UpdateComponent(Update));
+        }
+
+        private bool OnInteract()
+        {
+            // The native interaction component must exist for every actor.
+            // The script/dialog owner consumes the actual request in Block D.
+            return false;
         }
 
         private void Update()

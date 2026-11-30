@@ -137,68 +137,77 @@ public static class EnemyAtlas
         var stats = new EnemyStatsTable(repo);
         foreach (var enemy in roomData.Enemies)
         {
-            if (enemy.Random || enemy.X < 0 || enemy.Y < 0)
-                continue;
-            if (!TryGet(repo, mapsOutDir, enemy.Id, enemy.SubId, out var sprite))
-                continue;
+            // Random enemies have no native position; place them at the room
+            // centre for now. Block C replaces this with the native 256-draw
+            // placement RNG. Conditions/flags are evaluated by the host.
+            var x = enemy.Random || enemy.X < 0 ? offsetX + 80 : enemy.X + offsetX;
+            var y = enemy.Random || enemy.Y < 0 ? offsetY + 64 : enemy.Y + offsetY;
 
-            var host = OracleEntityFactory.TemplateFor(enemy.Id, enemy.SubId);
-            if (host != null && stats.TryGet(enemy.Id, enemy.SubId, out var statsRow) &&
-                stats.TryGetPart(0x18, out var shotStats) &&
-                TryGet(repo, mapsOutDir, 0x118, 0, out var shot) &&
-                TryGetDirectional(repo, mapsOutDir, enemy.Id, enemy.SubId, out var directions))
+            if (stats.TryGet(enemy.Id, enemy.SubId, out var statsRow))
             {
-                var directionSpecs = new string[4];
-                for (var direction = 0; direction < 4; direction++)
+                objects.Add(new MapObjectPlacement("oracleEnemy", new[]
                 {
-                    var dir = directions[direction];
-                    directionSpecs[direction] =
-                        $"{string.Join(',', dir.FrameIds)}~{string.Join(',', dir.Durations)}~{dir.OffsetX}~{dir.OffsetY}";
-                }
-
-                objects.Add(new MapObjectPlacement(host, new[]
-                {
-                    (enemy.X + offsetX).ToString(),
-                    (enemy.Y + offsetY).ToString(),
-                    string.Join(',', sprite.FrameIds),
-                    string.Join(',', sprite.Durations),
-                    sprite.OffsetX.ToString(),
-                    sprite.OffsetY.ToString(),
+                    x.ToString(),
+                    y.ToString(),
+                    enemy.Id.ToString(),
                     enemy.SubId.ToString(),
-                    statsRow.Health.ToString(),
-                    statsRow.Damage.ToString(),
-                    statsRow.Speed.ToString(),
-                    statsRow.CounterMask.ToString(),
-                    string.Join(',', shot.FrameIds),
-                    string.Join(',', shot.Durations),
-                    shot.OffsetX.ToString(),
-                    shot.OffsetY.ToString(),
-                    shotStats.Speed.ToString(),
-                    shotStats.Damage.ToString(),
-                    shotStats.Lifetime.ToString(),
-                    string.Join(';', directionSpecs),
+                    Math.Max(1, statsRow.Health).ToString(),
+                    Math.Max(1, statsRow.Damage).ToString(),
+                    Math.Max(2, statsRow.RadiusY).ToString(),
+                    Math.Max(2, statsRow.RadiusX).ToString(),
+                    enemy.Random ? "1" : "0",
+                    enemy.ConditionMask.ToString(),
+                    enemy.RoomFlagMask.ToString(),
+                    enemy.RoomFlagValue.ToString(),
+                    enemy.Var03.ToString(),
                 }));
                 continue;
             }
 
-            objects.Add(new MapObjectPlacement("oracleSprite", new[]
+            // No stat row: keep the presentation-only fallback if frames exist.
+            if (TryGet(repo, mapsOutDir, enemy.Id, enemy.SubId, out var sprite))
+                objects.Add(new MapObjectPlacement("oracleSprite", new[]
+                {
+                    x.ToString(),
+                    y.ToString(),
+                    string.Join(',', sprite.FrameIds),
+                    string.Join(',', sprite.Durations),
+                    sprite.OffsetX.ToString(),
+                    sprite.OffsetY.ToString(),
+                    "2",
+                    sprite.LoopStart.ToString(),
+                    enemy.Id.ToString(),
+                    enemy.SubId.ToString(),
+                    enemy.Var03.ToString(),
+                    "-1", "-1",
+                    enemy.ConditionMask.ToString(),
+                    enemy.RoomFlagMask.ToString(),
+                    enemy.RoomFlagValue.ToString(),
+                    "0", "0", "0", "-1",
+                }));
+        }
+
+        foreach (var part in roomData.Parts)
+        {
+            if (part.X < 0 || part.Y < 0)
+                continue;
+            objects.Add(new MapObjectPlacement("oraclePart", new[]
             {
-                (enemy.X + offsetX).ToString(),
-                (enemy.Y + offsetY).ToString(),
-                string.Join(',', sprite.FrameIds),
-                string.Join(',', sprite.Durations),
-                sprite.OffsetX.ToString(),
-                sprite.OffsetY.ToString(),
-                "2",
-                sprite.LoopStart.ToString(),
-                enemy.Id.ToString(),
-                enemy.SubId.ToString(),
-                enemy.Var03.ToString(),
-                "-1", "-1",
-                enemy.ConditionMask.ToString(),
-                enemy.RoomFlagMask.ToString(),
-                enemy.RoomFlagValue.ToString(),
-                "0", "0", "0", "-1",
+                (part.X + offsetX).ToString(),
+                (part.Y + offsetY).ToString(),
+                part.Id.ToString(),
+            }));
+        }
+
+        foreach (var item in roomData.Items)
+        {
+            if (item.X < 0 || item.Y < 0)
+                continue;
+            objects.Add(new MapObjectPlacement("oracleItem", new[]
+            {
+                (item.X + offsetX).ToString(),
+                (item.Y + offsetY).ToString(),
+                item.Item.ToString(),
             }));
         }
     }

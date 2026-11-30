@@ -140,11 +140,11 @@
     },
     {
       "path": "../Map Objects/oracle_ages_entities.atlas",
-      "sha256": "9124680ed15d4ed679fbb162b8c26e4fac466d4f7440afd4f4f8064a48427c07"
+      "sha256": "aab528b37b872d2260e270786f0fd217111da4331457312226d91d9583b7692e"
     },
     {
       "path": "../Map Objects/oracle_ages_entities.png",
-      "sha256": "e226ea3a9ce54be618c1d6f15f91cb21eeba2bfecbd968df600d9a41803520b1"
+      "sha256": "8adfd43525b0ddf6237dc2d73f4d4518549d4beb20d2a3dfde416c7046755ad3"
     },
     {
       "path": "../Map Objects/oracle_ages_interaction_behaviors.tsv",
@@ -184,7 +184,7 @@
     },
     {
       "path": "oracle_ages_g5_r33.map",
-      "sha256": "5eadbdb273de44e2f586d809b1a170059c22337475a86e555f074279dd58e683"
+      "sha256": "077c4097c0ab4454d3e3a8fa33669c3e34297e16e0abdc1c661a581a41605afa"
     }
   ]
 }

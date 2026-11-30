@@ -221,6 +221,53 @@ The map row for the hosted enemy contains
 `oracleOctorok;...;oracle_ages_p18_00;...;oracle_ages_e09_01_d0..d3`.
 Unsupported enemies still emit `oracleSprite`.
 
+### 4.2 Block B spawn implementation (2026-11-30)
+
+Block B is implemented but **live verification is deferred** at the user's
+request; do not report it closed until the checks below are run with the
+executable.
+
+Build:
+
+```powershell
+dotnet build Oracles-HD.csproj -c Debug
+dotnet build Tools/OracleAssetBuilder/OracleAssetBuilder.csproj -c Debug
+```
+
+Expected: 0 errors.
+
+Static map check after regenerating group 0:
+
+```powershell
+dotnet run --project Tools/OracleAssetBuilder -- overworld --game ages --group 0
+$map = Get-Content Data/Maps/oracle_ages_g0_overworld.map
+($map | Select-String '^0;').Count   # oracleEnemy
+($map | Select-String '^1;').Count   # oracleItem
+($map | Select-String '^2;').Count   # oraclePart
+($map | Select-String '^3;').Count   # oracleSprite/NPC
+```
+
+Recorded for group 0: **74 enemies, 11 items, 1 part, 126 NPC/interactions**.
+Across all 517 regenerated maps: **563 enemies, 226 items, 126 parts, 496
+NPC/interactions**. The template list is
+`oracleEnemy, oracleItem, oraclePart, oracleSprite, oracleTimePortal, oracleWarp`.
+
+Runtime checks still required:
+
+- every `oracleEnemy` spawns with the imported frame set, shadow, body,
+  hittable/damage/pushable components;
+- `conditionMask`/`roomFlagMask`/`roomFlagValue` hide gated placements;
+- random enemies appear at their provisional room-centre positions (native RNG
+  is Block C);
+- NPC `oracleSprite` objects expose `InteractComponent`;
+- parts/items render with their imported atlases.
+
+Known Block B gap: the 226 `oracleItem` placements use treasure ids, but the
+treasure-object OAM/palette mapping (`treasureObjectData.s`/`treasureDisplayData.s`)
+is not imported yet. Only itemData-backed animations render today; the rest
+remain invisible until that mapping lands. This must be closed before calling
+Block B fully green.
+
 ### Screenshot harness
 
 The window is captured with `GetWindowRect` + `Graphics.CopyFromScreen`, and
