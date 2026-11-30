@@ -47,6 +47,8 @@ namespace ProjectZ.InGame.GameObjects.Things
         public int Frame => _owner.AnimationFrame;
         public int AnimationLength => _owner.AnimationLength;
         public int Z => (int)_owner.EntityPosition.Z;
+        public int Lives => _owner.Lives;
+        public int MaxLives => _owner.MaxLives;
         // Brains operate in native Oracle object coordinates: the source
         // position is the centre of the 16x16 cell. The host's EntityPosition
         // is the DX-HD feet anchor, eight pixels below that centre.
@@ -70,6 +72,7 @@ namespace ProjectZ.InGame.GameObjects.Things
             Angle = angle & 0x1f;
         }
 
+        public void SetBoss(bool value) => _owner.SetBoss(value);
         public void SetImmovable(bool value) => _owner.SetImmovable(value);
         public void SetShielded(bool value) => _owner.SetShielded(value);
         public void SetRepelling(bool value) => _owner.SetRepelling(value);
@@ -174,6 +177,20 @@ namespace ProjectZ.InGame.GameObjects.Things
             Register("ages", "podoboo", () => new OraclePodobooBrain());
             Register("ages", "podobooTower", () => new OraclePodobooTowerBrain());
             Register("ages", "shieldBeetle", () => new OracleShieldBeetleBrain());
+
+            Register("ages", "chaser", () => new OracleChaserBrain());
+            Register("ages", "flyerChaser", () => new OracleFlyerChaserBrain());
+            Register("ages", "stationaryShooter", () => new OracleStationaryShooterBrain());
+            Register("ages", "shooter", () => new OracleShooterBrain());
+            Register("ages", "water", () => new OracleWaterBrain());
+            Register("ages", "burrower", () => new OracleBurrowerBrain());
+            Register("ages", "armos", () => new OracleArmosBrain());
+            Register("ages", "wallmaster", () => new OracleWallmasterBrain());
+            Register("ages", "likeLike", () => new OracleLikeLikeBrain());
+            Register("ages", "lynel", () => new OracleLynelBrain());
+            Register("ages", "candle", () => new OracleCandleBrain());
+            Register("ages", "staticDamage", () => new OracleStaticDamageBrain());
+            Register("ages", "bossGeneric", () => new OracleBossBrain());
         }
 
         public static void Register(string game, string family, Func<IOracleActorBrain> factory) =>

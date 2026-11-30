@@ -452,6 +452,23 @@ public sealed class OracleContent
         var small = Path.Combine(Repo.RoomsDir, "small", $"room{layoutGroup:x2}{room:x2}.bin");
         var large = Path.Combine(Repo.RoomsDir, "large", $"room{layoutGroup:x2}{room:x2}.bin");
 
+        // Some source labels are aliases for the next m_RoomLayoutData entry
+        // (for example room05ec -> room05d0). The extractor does not emit a
+        // separate .bin for the alias, so resolve it from the source table
+        // instead of treating the room as missing.
+        if (!File.Exists(small))
+        {
+            var alias = ResolveLayoutAlias(layoutGroup, room);
+            if (alias != null)
+                small = Path.Combine(Repo.RoomsDir, "small", alias + ".bin");
+        }
+        if (!File.Exists(large))
+        {
+            var alias = ResolveLayoutAlias(layoutGroup, room);
+            if (alias != null)
+                large = Path.Combine(Repo.RoomsDir, "large", alias + ".bin");
+        }
+
         if (!largeRoom && File.Exists(small))
         {
             var data = File.ReadAllBytes(small);
@@ -479,6 +496,30 @@ public sealed class OracleContent
                 tiles[y * width + x] = stored[y * 16 + x];
 
         return new RoomLayout(width, height, tiles, large);
+    }
+
+    private string? ResolveLayoutAlias(int layoutGroup, int room)
+    {
+        var path = Path.Combine(Repo.DataDir, "roomLayoutData.s");
+        if (!File.Exists(path))
+            return null;
+        var label = $"room{layoutGroup:x2}{room:x2}:";
+        var lines = File.ReadAllLines(path);
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (!string.Equals(lines[i].Trim(), label, StringComparison.Ordinal))
+                continue;
+            for (var next = i + 1; next < lines.Length; next++)
+            {
+                var line = lines[next].Trim();
+                if (line.Length == 0 || line.StartsWith(';'))
+                    continue;
+                var match = System.Text.RegularExpressions.Regex.Match(
+                    line, @"^m_RoomLayoutData\s+(?<name>room[0-9a-fA-F]{4})\s*$");
+                return match.Success ? match.Groups["name"].Value : null;
+            }
+        }
+        return null;
     }
 
     /// <summary>

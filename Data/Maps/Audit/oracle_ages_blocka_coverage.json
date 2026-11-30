@@ -6,7 +6,7 @@
   "enemy_catalog_rows": 143,
   "object_stream_rows": 2236,
   "system_tables": 29,
-  "room_effect_rows": 995,
+  "room_effect_rows": 999,
   "animations": {
     "enemy": 535,
     "part": 285,

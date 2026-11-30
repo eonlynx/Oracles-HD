@@ -353,7 +353,9 @@ public static class BlockACatalogs
             }
         }
 
-        var expected = repo.Game == "ages" ? 995 : 0;
+        // Dungeon $0e now resolves its aliased layout (room05ec -> room05d0),
+        // adding four native room-effect rows.
+        var expected = repo.Game == "ages" ? 999 : 0;
         if (expected > 0 && rows.Count != expected)
             throw new InvalidDataException(
                 $"room effects: expected {expected}, found {rows.Count} across generated maps.");

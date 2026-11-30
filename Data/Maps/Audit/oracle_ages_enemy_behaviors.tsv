@@ -1,13 +1,13 @@
 id	subid	family	collision_mode	speed	counter_mask	drop_byte	params	source
 0x00	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x01	0x00	wander	8	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x02	0x00	wander	106	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x03	0x00	wander	10	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x04	0x00	wander	11	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x05	0x00	wander	12	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x06	0x00	wander	13	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x07	0x00	wander	14	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x08	0x00	wander	15	20	0	0xa6		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x01	0x00	bossGeneric	8	20	63	0xef	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x02	0x00	bossGeneric	106	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x03	0x00	bossGeneric	10	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x04	0x00	bossGeneric	11	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x05	0x00	bossGeneric	12	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x06	0x00	bossGeneric	13	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x07	0x00	bossGeneric	14	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x08	0x00	water	15	20	63	0xa6	128,32,25	riverZora.s; enemyData.s; PART_ZORA_FIRE; enemyData.s; treasureAndDrops.s:itemDropTables
 0x09	0x00	octorok	16	20	7	0x8e	16,32,30,45,60,75,45,60,75,90,25,33,41,49	octorok.s:counter1Ranges/counter1Values/walkCounterValues/state0b; enemyData.s; treasureAndDrops.s:itemDropTables
 0x09	0x01	octorok	16	30	7	0x8e	16,32,30,45,60,75,45,60,75,90,25,33,41,49	octorok.s:counter1Ranges/counter1Values/walkCounterValues/state0b; enemyData.s; treasureAndDrops.s:itemDropTables
 0x09	0x02	octorok	16	20	3	0x8e	16,32,30,45,60,75,45,60,75,90,25,33,41,49	octorok.s:counter1Ranges/counter1Values/walkCounterValues/state0b; enemyData.s; treasureAndDrops.s:itemDropTables
@@ -21,9 +21,9 @@ id	subid	family	collision_mode	speed	counter_mask	drop_byte	params	source
 0x0c	0x00	arrowMoblin	17	20	0	0xac	8,48,63,26	moblinsAndShroudedStalfos.s:moblin_state_8/9; arrowDarknut.s; enemyData.s; treasureAndDrops.s:itemDropTables
 0x0c	0x01	arrowMoblin	17	20	0	0xac	8,48,63,26	moblinsAndShroudedStalfos.s:moblin_state_8/9; arrowDarknut.s; enemyData.s; treasureAndDrops.s:itemDropTables
 0x0c	0x02	arrowMoblin	17	20	0	0xac	8,48,63,26	moblinsAndShroudedStalfos.s:moblin_state_8/9; arrowDarknut.s; enemyData.s; treasureAndDrops.s:itemDropTables
-0x0d	0x00	wander	18	20	0	0x86		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x0d	0x01	wander	18	20	0	0x86		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x0d	0x02	wander	18	20	0	0x86		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0d	0x00	lynel	18	20	63	0x86	96,80,27	lynel.s; PART_LYNEL_BEAM; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0d	0x01	lynel	18	20	63	0x86	96,80,27	lynel.s; PART_LYNEL_BEAM; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0d	0x02	lynel	18	20	63	0x86	96,80,27	lynel.s; PART_LYNEL_BEAM; enemyData.s; treasureAndDrops.s:itemDropTables
 0x0e	0x00	bladeTrap	19	30	63	0xff	14,30,60,80,16,24,40,32	bladeAndFlameTrap.s:bladeTrap_subid00-05; enemyData.s; treasureAndDrops.s:itemDropTables
 0x0e	0x01	bladeTrap	19	30	63	0xff	14,30,60,80,16,24,40,32	bladeAndFlameTrap.s:bladeTrap_subid00-05; enemyData.s; treasureAndDrops.s:itemDropTables
 0x0e	0x02	bladeTrap	19	30	63	0xff	14,30,60,80,16,24,40,32	bladeAndFlameTrap.s:bladeTrap_subid00-05; enemyData.s; treasureAndDrops.s:itemDropTables
@@ -33,38 +33,38 @@ id	subid	family	collision_mode	speed	counter_mask	drop_byte	params	source
 0x0f	0x00	wander	16	20	0	0x85		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x10	0x00	rope	20	20	31	0x81	50,10,64,-768,32,56,31,32	rope.s:subid00/subid01/subid02/subid03 @state8/@state9/@stateA/@stateB; enemyData.s; treasureAndDrops.s:itemDropTables
 0x11	0x00	wander	21	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x12	0x00	wander	22	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x12	0x00	chaser	22	20	63	0x8e	80,32,30	gibdo.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
 0x13	0x00	spark	23	40	31	0xef	40,8	spark.s:state_uninitialized/state8/state9/stateA; enemyData.s; treasureAndDrops.s:itemDropTables
 0x14	0x00	shieldBeetle	24	20	63	0x8e	20,40,32,40	spikedBeetle.s; enemyData.s collision mode; swordEnemy shield contract; enemyData.s; treasureAndDrops.s:itemDropTables
-0x15	0x00	wander	25	20	0	0xc0		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x15	0x00	flyerChaser	25	30	63	0xc0	96,32,24	bubble.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
 0x16	0x00	beamos	0	0	31	0xff	5,40,20,41	beamos.s:@updateAngle/@checkFireBeam/@state9; PART_BEAM; enemyData.s; treasureAndDrops.s:itemDropTables
-0x17	0x00	wander	26	20	0	0x60		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x17	0x01	wander	26	20	0	0x60		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x17	0x02	wander	26	20	0	0x60		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x18	0x00	wander	27	20	0	0xa5		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x19	0x00	wander	28	20	0	0xee		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x1a	0x00	wander	16	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x1b	0x00	wander	16	20	0	0xcb		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x17	0x00	flyerChaser	26	30	63	0x60	96,32,24	ghini.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x17	0x01	flyerChaser	26	30	63	0x60	96,32,24	ghini.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x17	0x02	flyerChaser	26	30	63	0x60	96,32,24	ghini.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x18	0x00	staticDamage	27	0	63	0xa5	24,32	buzzBlob.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x19	0x00	flyerChaser	28	40	63	0xee	96,32,24	whisp.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x1a	0x00	chaser	16	20	63	0x8e	64,32,30	sandCrab.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x1b	0x00	burrower	16	20	63	0xcb	64,48,32	spinyBeetle.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
 0x1c	0x00	shieldBeetle	29	20	63	0x80	20,40,32,40	ironMask.s; enemyData.s collision mode; swordEnemy shield contract; enemyData.s; treasureAndDrops.s:itemDropTables
-0x1d	0x00	wander	2	20	0	0xc7		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x1e	0x00	wander	4	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x1d	0x00	armos	2	20	63	0xc7	48,40,32	armos.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x1e	0x00	stationaryShooter	4	0	63	0x8e	96,26,192,32	piranha.s; PART_ENEMY_ARROW; enemyData.s; treasureAndDrops.s:itemDropTables
 0x1f	0x00	wander	31	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x20	0x00	wander	17	20	0	0xac		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x21	0x00	wander	32	20	0	0x88		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x22	0x00	wander	17	20	0	0x47		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x20	0x00	darknut	17	20	63	0xac	30,40,80,96,20,16,12	maskedMoblin.s; swordEnemies.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x21	0x00	shooter	32	20	63	0x88	64,26,192,32	arrowDarknut.s; PART_ENEMY_ARROW; enemyData.s; treasureAndDrops.s:itemDropTables
+0x22	0x00	shooter	17	20	63	0x47	64,28,192,32	moblinsAndShroudedStalfos.s; PART_STALFOS_BONE; enemyData.s; treasureAndDrops.s:itemDropTables
 0x23	0x00	wander	33	20	0	0xa4		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x24	0x00	wander	34	20	0	0x42		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x25	0x00	wander	35	20	0	0xc2		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x24	0x00	likeLike	34	15	63	0x42	48,64,24	likeLike.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x25	0x00	stationaryShooter	35	0	63	0xc2	96,49,192,32	gopongaFlower.s; PART_GOPONGA_PROJECTILE; enemyData.s; treasureAndDrops.s:itemDropTables
 0x26	0x00	wander	36	20	0	0x47		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x27	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x28	0x00	wander	37	20	0	0xae		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x27	0x00	stationaryShooter	0	0	63	0xff	80,30,192,32	dekuScrub.s; PART_DEKU_SCRUB_PROJECTILE; enemyData.s; treasureAndDrops.s:itemDropTables
+0x28	0x00	wallmaster	37	20	63	0xae	64,128,24	wallmaster.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
 0x29	0x00	podoboo	4	0	31	0xff	48,-1088,28,16,80	podoboo.s:podoboo_state8/9/A/B; podoboo_beginMovingUp; enemyData.s; treasureAndDrops.s:itemDropTables
 0x2a	0x00	giantBladeTrap	38	20	63	0xff	16,90,8,20	giantBladeTrap.s:subid00-03; enemyData.s; treasureAndDrops.s:itemDropTables
 0x2a	0x01	giantBladeTrap	38	20	63	0xff	16,90,8,20	giantBladeTrap.s:subid00-03; enemyData.s; treasureAndDrops.s:itemDropTables
 0x2a	0x02	giantBladeTrap	38	20	63	0xff	16,90,8,20	giantBladeTrap.s:subid00-03; enemyData.s; treasureAndDrops.s:itemDropTables
 0x2a	0x03	giantBladeTrap	38	20	63	0xff	16,90,8,20	giantBladeTrap.s:subid00-03; enemyData.s; treasureAndDrops.s:itemDropTables
 0x2b	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x2c	0x00	wander	20	20	0	0x60		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x2c	0x00	water	20	20	63	0x60	128,32,25	cheepCheep.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
 0x2d	0x00	podobooTower	15	0	31	0xff	60,150,180,180,49,150	podobooTower.s:@state8-@stateD; PART_GOPONGA_PROJECTILE; enemyData.s; treasureAndDrops.s:itemDropTables
 0x2e	0x00	thwimp	39	0	31	0xff	10,21,3,12,45,1,24	thwimp.s:@state8/9/A/B/C; enemyData.s; treasureAndDrops.s:itemDropTables
 0x2f	0x00	thwomp	40	0	31	0xff	20,41,2,16,60,1,32	thwomp.s:thwomp_state8/9/A/B; enemyData.s; treasureAndDrops.s:itemDropTables
@@ -85,22 +85,22 @@ id	subid	family	collision_mode	speed	counter_mask	drop_byte	params	source
 0x39	0x00	fireKeese	43	20	127	0x61	28,30,1,32,15,3,32	fireKeese.s:state_uninitialized/state8/9/A; PART_FIRE; enemyData.s; treasureAndDrops.s:itemDropTables
 0x3a	0x00	wander	20	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x3b	0x00	wander	44	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x3c	0x00	wander	45	20	0	0x60		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x3c	0x01	wander	45	20	0	0x60		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x3d	0x00	wander	17	20	0	0xaa		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x3d	0x01	wander	17	20	0	0xaa		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3c	0x00	water	45	20	63	0x60	128,32,25	bari.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3c	0x01	water	45	20	63	0x60	128,32,25	bari.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3d	0x00	darknut	17	20	63	0xaa	30,40,80,96,20,16,12	swordEnemies.s:enemyCode3d; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3d	0x01	darknut	17	20	63	0xaa	30,40,80,96,20,16,12	swordEnemies.s:enemyCode3d; enemyData.s; treasureAndDrops.s:itemDropTables
 0x3e	0x00	peahat	88	20	0	0xa2	127,180,180,210,210,240,240,0,0,128,192,192,192,128,128,64,64,32,32,255,255,255,0,0,1,3,7	peahat.s:state8/9/A/B/@speedVals/@animFrequencies; enemyData.s; treasureAndDrops.s:itemDropTables
-0x3f	0x00	wander	47	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3f	0x00	flyerChaser	47	30	63	0xff	96,32,24	giantGhini.s child; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
 0x40	0x00	wizzrobe	48	40	127	0x8e	80,75,72,52,75,180,60,31,32,32,95	wizzrobe.s:subid0/subid1/subid2 state tables; PART_WIZZROBE_PROJECTILE; enemyData.s; treasureAndDrops.s:itemDropTables
 0x40	0x01	wizzrobe	48	40	127	0x8e	80,75,72,52,75,180,60,31,32,32,95	wizzrobe.s:subid0/subid1/subid2 state tables; PART_WIZZROBE_PROJECTILE; enemyData.s; treasureAndDrops.s:itemDropTables
 0x40	0x02	wizzrobe	48	40	127	0x8e	80,75,72,52,75,180,60,31,32,32,95	wizzrobe.s:subid0/subid1/subid2 state tables; PART_WIZZROBE_PROJECTILE; enemyData.s; treasureAndDrops.s:itemDropTables
 0x41	0x00	crow	49	50	63	0x6d	24,48,25,50,90,60,240,4	crows.s:crow_subid0_state8/9/A; crow_subid1_state8; enemyData.s; treasureAndDrops.s:itemDropTables
-0x42	0x00	wander	50	20	0	0x85		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x42	0x00	flyerChaser	50	30	63	0x85	96,32,24	shadowHag.s bug; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
 0x43	0x00	wander	51	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x44	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x45	0x00	wander	52	20	0	0x8d		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x46	0x00	wander	0	20	0	0x82		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x47	0x00	wander	110	20	0	0xa0		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x47	0x00	zol	110	20	63	0xa0	48,4,40,24,16,24,32,24,18,20,30,20,40,512,40	colorChangingGel.s; zol.s; enemyData.s; treasureAndDrops.s:itemDropTables
 0x48	0x00	darknut	32	20	63	0x87	30,40,80,96,20,16,12	swordEnemies.s:enemyCode48/swordDarknut_state8/9/A/@counter2Vals; enemyData.s; treasureAndDrops.s:itemDropTables
 0x48	0x01	darknut	32	20	63	0x87	30,40,80,96,20,16,12	swordEnemies.s:enemyCode48/swordDarknut_state8/9/A/@counter2Vals; enemyData.s; treasureAndDrops.s:itemDropTables
 0x48	0x02	darknut	32	20	63	0x87	30,40,80,96,20,16,12	swordEnemies.s:enemyCode48/swordDarknut_state8/9/A/@counter2Vals; enemyData.s; treasureAndDrops.s:itemDropTables
@@ -116,9 +116,9 @@ id	subid	family	collision_mode	speed	counter_mask	drop_byte	params	source
 0x51	0x00	wander	59	20	0	0x8c		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x52	0x00	wander	60	20	0	0x67		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x53	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x54	0x00	wander	90	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x55	0x00	wander	62	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x56	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x54	0x00	chaser	90	20	63	0xff	80,32,30	ambiGuard.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x55	0x00	candle	62	0	63	0x8e	64,32,24	candle.s; PART_FIRE; enemyData.s; treasureAndDrops.s:itemDropTables
+0x56	0x00	chaser	0	20	63	0xff	80,32,30	kingMoblinMinion.s; enemyData.s; enemyData.s; treasureAndDrops.s:itemDropTables
 0x57	0x00	wander	63	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x58	0x00	wander	64	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x59	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
@@ -132,7 +132,7 @@ id	subid	family	collision_mode	speed	counter_mask	drop_byte	params	source
 0x61	0x00	wander	67	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x62	0x00	wander	16	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x63	0x00	wander	2	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x64	0x00	wander	57	20	0	0xe0		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x64	0x00	darknut	57	20	63	0xe0	30,40,80,96,20,16,12	linkMimic.s; swordEnemies.s; enemyData.s; treasureAndDrops.s:itemDropTables
 0x65	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x66	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x67	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
@@ -144,22 +144,22 @@ id	subid	family	collision_mode	speed	counter_mask	drop_byte	params	source
 0x6d	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x6e	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x6f	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x70	0x00	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x71	0x00	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x72	0x00	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x73	0x00	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x73	0x01	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x73	0x02	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x73	0x03	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x74	0x00	wander	69	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x70	0x00	bossGeneric	68	20	63	0xef	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x71	0x00	bossGeneric	68	20	63	0xef	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x72	0x00	bossGeneric	68	20	63	0xef	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x73	0x00	bossGeneric	68	20	63	0xef	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x73	0x01	bossGeneric	68	20	63	0xef	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x73	0x02	bossGeneric	68	20	63	0xef	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x73	0x03	bossGeneric	68	20	63	0xef	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x74	0x00	bossGeneric	69	20	63	0xef	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
 0x75	0x00	wander	70	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x76	0x00	wander	100	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x77	0x00	wander	72	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x78	0x00	wander	73	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x79	0x00	wander	74	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x7a	0x00	wander	75	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x7b	0x00	wander	109	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x7c	0x00	wander	77	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x7d	0x00	wander	78	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x7e	0x00	wander	79	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
-0x7f	0x00	wander	80	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x76	0x00	bossGeneric	100	20	63	0xef	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x77	0x00	bossGeneric	72	20	63	0xef	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x78	0x00	bossGeneric	73	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x79	0x00	bossGeneric	74	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x7a	0x00	bossGeneric	75	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x7b	0x00	bossGeneric	109	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x7c	0x00	bossGeneric	77	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x7d	0x00	bossGeneric	78	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x7e	0x00	bossGeneric	79	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x7f	0x00	bossGeneric	80	20	63	0xff	20,64,31,192	commonBossCode.s; boss definition; per-boss attack script pending; enemyData.s; treasureAndDrops.s:itemDropTables

@@ -523,6 +523,24 @@ actor body is centred on `sourceY`, not on the feet. A run that shows an enemy
 on a solid tile is a failure of `AUDIT.md` section 11.1/11.2, not a tuning
 issue.
 
+C.2 directed verification (one session, 2026-11-30):
+
+```text
+g4_r70: 15x11 map, camera=follow, four Blade Traps $0e:$01 spawn at
+        40,152 / 40,24 / 72,152 / 72,24 (source cell centres)
+g4_r45: 15x11 map, camera=follow, five Ropes $10:$00 spawn at
+        72,56 / 104,56 / 40,56 / 136,88 / 136,120
+```
+
+Both screenshots show the complete room, the native floor/wall border and the
+actors on walkable tiles; no actor is in the black border. This closes the
+room-truncation and anchor regressions. It does not close the per-boss scripts
+or the OAM/tile flicker.
+
+Dungeon `$0e` verification: `room05ec` is an alias of `room05d0` in
+`roomLayoutData.s`; `dungeons --dungeon 0e` now builds and the room-effect
+count is 999.
+
 
 
 

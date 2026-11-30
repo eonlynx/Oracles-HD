@@ -3,12 +3,12 @@
   "format": 1,
   "game": "ages",
   "entry": "room_effects",
-  "rows": 995,
+  "rows": 999,
   "inputs": [],
   "outputs": [
     {
       "path": "../../Data/Maps/Audit/oracle_ages_room_effects.tsv",
-      "sha256": "c99766e09867189639a96aa84231d304a1be0109747af584699b2bc38661db82"
+      "sha256": "791c1f7505b9762371dd3835725f9a7751da8b0e2ee567d0b0f2db5d0f944ee9"
     }
   ]
 }

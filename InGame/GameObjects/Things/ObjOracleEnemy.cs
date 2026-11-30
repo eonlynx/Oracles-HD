@@ -48,12 +48,15 @@ namespace ProjectZ.InGame.GameObjects.Things
         private int _frame;
         private float _elapsed;
         private int _lastLives;
+        private readonly int _maxLives;
         private bool _animationWrapped;
         private bool _collisionEnabled = true;
         private bool _damageEnabled = true;
         private bool _immovable;
         private bool _shielded;
         private bool _repelling;
+        private bool _boss;
+        private ObjOracleBossBar? _bossBar;
 
         public ObjOracleEnemy(Map.Map map, int posX, int posY, int id, int subId,
             int health, int damage, int radiusY, int radiusX, int random,
@@ -158,8 +161,9 @@ namespace ProjectZ.InGame.GameObjects.Things
             new AiFallState(_ai, _body, OnHoleAbsorb, OnHoleDeath);
             _ai.ChangeState("idle");
 
+            _maxLives = Math.Max(1, health);
             _damageState = new AiDamageState(this, _body, _ai, _sprite,
-                Math.Max(1, health))
+                _maxLives)
             {
                 MoveBody = true,
                 HitMultiplierX = 1.75f,
@@ -204,6 +208,8 @@ namespace ProjectZ.InGame.GameObjects.Things
         public BodyComponent Body => _body;
         public OracleEnemyBehavior Behavior => _behavior;
         public int FeetOffset => _feetOffset;
+        public int Lives => _damageState.CurrentLives;
+        public int MaxLives => _maxLives;
         public int Direction => _actor?.Direction ?? 0;
         public int AnimationFrame => _frame;
         public int AnimationLength => _frames.Length;
@@ -342,6 +348,23 @@ namespace ProjectZ.InGame.GameObjects.Things
         public void SetShielded(bool value) => _shielded = value;
         public void SetRepelling(bool value) => _repelling = value;
 
+        public void SetBoss(bool value)
+        {
+            if (_boss == value)
+                return;
+            _boss = value;
+            if (value)
+            {
+                _bossBar = new ObjOracleBossBar(Map, this);
+                Map.Objects.SpawnObject(_bossBar);
+            }
+            else if (_bossBar != null)
+            {
+                Map.Objects.DeleteObjects.Add(_bossBar);
+                _bossBar = null;
+            }
+        }
+
         public void SetVisible(bool visible)
         {
             _sprite.IsVisible = visible;
@@ -469,6 +492,8 @@ namespace ProjectZ.InGame.GameObjects.Things
             if (Map == null)
                 return;
             _actor.Log($"died at {EntityPosition.X:0},{EntityPosition.Y:0}");
+            if (_bossBar != null)
+                Map.Objects.DeleteObjects.Add(_bossBar);
             Map.Objects.DeleteObjects.Add(this);
             OracleDropSystem.SpawnDeath(Map,
                 EntityPosition.Position + new Vector2(0, -_feetOffset),

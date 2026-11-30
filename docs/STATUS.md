@@ -126,6 +126,25 @@ the single directed live check is pending after the anchor correction.
 Bosses/minibosses are not part of this first wave. They remain the next C.2
 sub-block, after the family/trap gate.
 
+### Block C Hito C.2 second wave (2026-11-30)
+
+- Remaining non-boss families now use generic brains: chaser (Gibdo, Sand Crab,
+  Ambi Guard, King Moblin minion), flyer chaser (Ghini, Bubble, Whisp, Giant
+  Ghini child, Shadow Hag bug), stationary shooter (Piranha, Goponga Flower,
+  Deku Scrub), shooter (Arrow Darknut, Shrouded Stalfos), water (River Zora,
+  Cheep Cheep, Bari), burrower (Spiny Beetle), Armos, Wallmaster, Like Like,
+  Lynel, Candle and static damage (Buzz Blob).
+- Common boss host: `OracleBossBrain` + `ObjOracleBossBar` (health bar,
+  two-phase transition, common death hook). Individual Ages boss scripts are
+  still generic; this is explicitly not a complete boss port.
+- Dungeon `$0e` is unblocked generically through the `room05ec -> room05d0`
+  `m_RoomLayoutData` alias. All 16 dungeon builds now run; the room-effect
+  audit count is 999.
+- Directed verification: `g4_r70` and `g4_r45` render the full 15x11 room;
+  Blade Traps and Ropes spawn on walkable floor, not walls or the black border.
+- Remaining C.2 debt: per-boss state machines, heart-container/essence room
+  rewards and the OAM/tile flicker from `AUDIT.md` 10.3.
+
 ## 1. Engine and platform
 
 | System | Status | Notes |

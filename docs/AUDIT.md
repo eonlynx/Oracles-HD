@@ -760,3 +760,28 @@ Rope charge, a flying Keese, a Wizzrobe shot, a Blade Trap trigger, a Beamos
 beam and a Thwomp drop, with no enemy standing on a solid tile. The live check
 is intentionally limited to one session; the structural audit above is the
 gate for adding the remaining families.
+
+### 11.8 C.2 second-wave audit and remaining debt
+
+The second wave adds generic family brains for the remaining non-boss catalog:
+`chaser` (Gibdo, Sand Crab, Ambi Guard, King Moblin minion), `flyerChaser`
+(Ghini, Bubble, Whisp, Giant Ghini child, Shadow Hag bug), `stationaryShooter`
+(Piranha, Goponga Flower, Deku Scrub), `shooter` (Arrow Darknut, Shrouded
+Stalfos), `water` (River Zora, Cheep Cheep, Bari), `burrower` (Spiny Beetle),
+`armos`, `wallmaster`, `likeLike`, `lynel`, `candle` and `staticDamage` (Buzz
+Blob). The shared boss host (`OracleBossBrain`, `ObjOracleBossBar`) owns the
+health bar, the two-phase transition and the common death hook.
+
+The following are **not** claimed complete:
+
+- Per-boss attack scripts are still generic (`bossGeneric`); the native
+  `commonBossCode.s` phase tables, heart-container/essence room rewards and the
+  individual Ages bosses still need their source-specific state machines.
+- The OAM/tile composition issue from section 10.3 remains deferred. It is a
+  presentation-path problem, not an enemy/body problem; it must be solved in
+  the interaction/OAM composer, not with per-object exceptions.
+
+Dungeon `$0e` is unblocked generically: `roomLayoutData.s` aliases
+`room05ec` to `room05d0`, and `GetRoomLayout` now resolves
+`m_RoomLayoutData` aliases instead of treating the room as missing. The
+room-effect audit count is therefore 999, not 995.
