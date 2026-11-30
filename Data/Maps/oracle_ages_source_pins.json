@@ -1,0 +1,59 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "game": "ages",
+  "sources": [
+    {
+      "name": "links-awakening-dx-hd",
+      "commit": "2e6884928869fa96aa5401358754a60462426fee",
+      "exists": true
+    },
+    {
+      "name": "ooa-godot",
+      "commit": "06d8e695ece19c5e461c019134a262426b19218f",
+      "exists": true
+    },
+    {
+      "name": "oracles-decomp",
+      "commit": "f68521b0d1bde837e8dfd0038df38ef25d1685de",
+      "exists": true
+    },
+    {
+      "name": "oracles-disasm",
+      "commit": "21c924afdc8a13225e849214479d5113da2ec226",
+      "exists": true
+    },
+    {
+      "name": "oracles-hd",
+      "commit": "f26cffc29ea96a2e5700f13a7d56e8323ce87768",
+      "exists": true
+    },
+    {
+      "name": "top",
+      "commit": "9f7475cefc0a38f86ea760743994c16373c17e48",
+      "exists": true
+    }
+  ],
+  "inputs": [
+    {
+      "path": "data/ages/enemyData.s",
+      "sha256": "a9469bf4248fdb61e5da2a2ef57f2c688d2b67cdbe2979681ddc1511c0747872"
+    },
+    {
+      "path": "data/ages/partData.s",
+      "sha256": "33eff94a74c93e4771d372463060ded36499c4c8618e3fc62f4c7a9ca584469c"
+    },
+    {
+      "path": "text/ages/text.yaml",
+      "sha256": "998f26831270b9e61f90a2514ea54197eaa6a67e1637dfef1110a0281bf48ad0"
+    },
+    {
+      "path": "code/scripting.s",
+      "sha256": "9b03a18f143b86340e9b0b4968f37569f6af76c7a2dbbca5fee134db815b03b3"
+    },
+    {
+      "path": "include/script_commands.s",
+      "sha256": "2b1c77981a7303e844d38a667c849506ceac4df425e91e90b83ff1e658a703e5"
+    }
+  ]
+}

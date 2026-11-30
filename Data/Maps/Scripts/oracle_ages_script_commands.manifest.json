@@ -1,0 +1,19 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "game": "ages",
+  "entry": "script_commands",
+  "rows": 125,
+  "inputs": [
+    {
+      "path": "code/scripting.s",
+      "sha256": "9b03a18f143b86340e9b0b4968f37569f6af76c7a2dbbca5fee134db815b03b3"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "../../Data/Maps/Scripts/oracle_ages_script_commands.tsv",
+      "sha256": "ff86810508d5130e5352f4629b12eecdc3daf438f0ed07c7e35e1688e1f7eb77"
+    }
+  ]
+}

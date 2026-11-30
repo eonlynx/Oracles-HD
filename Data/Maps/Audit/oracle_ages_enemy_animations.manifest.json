@@ -1,0 +1,35 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "entry": "enemy_animations",
+  "game": "ages",
+  "rows": 218,
+  "inputs": [
+    {
+      "path": "data/ages/enemyAnimations.s",
+      "sha256": "a5b15b6f32323471f68506989d1fe47e23d5d443ce5dd3d961378b6e165da9c4"
+    },
+    {
+      "path": "data/ages/enemyOamData.s",
+      "sha256": "4c2b2b94ba528c95c1d48e394c5fc8d2469a472dd44d8d311d3e6e24e3038e35"
+    },
+    {
+      "path": "data/ages/enemyData.s",
+      "sha256": "a9469bf4248fdb61e5da2a2ef57f2c688d2b67cdbe2979681ddc1511c0747872"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "Data/Maps/Audit/oracle_ages_enemy_animations.tsv",
+      "sha256": "4f132bbb85a544fb7b92a127b26a62db182af279ddd792295b662816815c4936"
+    },
+    {
+      "path": "Data/Map Objects/oracle_ages_enemy_animations.png",
+      "sha256": "ca6df79a5222f57e387632fbef798cdffc25579d0f83edd6841d6ab6aabc71fa"
+    },
+    {
+      "path": "Data/Map Objects/oracle_ages_enemy_animations.atlas",
+      "sha256": "bc46377f182039d36823510bf8304c4746b572dd41994e18c62dd05649a7effc"
+    }
+  ]
+}

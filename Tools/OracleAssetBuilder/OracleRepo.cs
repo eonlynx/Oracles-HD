@@ -15,6 +15,7 @@ public sealed class OracleRepo
     public string RoomsDir => Path.Combine(Root, "rooms", Game);
     public string TilesetLayoutsDir => Path.Combine(Root, "tileset_layouts", Game);
     public string GfxCompressibleDir => Path.Combine(Root, "gfx_compressible", Game);
+    public string GfxCompressibleCommonDir => Path.Combine(Root, "gfx_compressible", "common");
     public string GfxDir => Path.Combine(Root, "gfx", Game);
     public string GfxCommonDir => Path.Combine(Root, "gfx", "common");
 
@@ -25,7 +26,7 @@ public sealed class OracleRepo
         Root = Path.GetFullPath(root);
         Game = game;
 
-        foreach (var dir in new[] { GfxCompressibleDir, GfxDir, GfxCommonDir })
+        foreach (var dir in new[] { GfxCompressibleDir, GfxCompressibleCommonDir, GfxDir, GfxCommonDir })
         {
             if (!Directory.Exists(dir))
                 continue;

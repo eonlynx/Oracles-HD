@@ -1,0 +1,19 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "game": "ages",
+  "entry": "text",
+  "rows": 2824,
+  "inputs": [
+    {
+      "path": "text/ages/text.yaml",
+      "sha256": "998f26831270b9e61f90a2514ea54197eaa6a67e1637dfef1110a0281bf48ad0"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "../../Data/Maps/Text/oracle_ages_text.tsv",
+      "sha256": "66117d9f541e32aeec1f3f3a1f53b0fd382f075b828ba3da191ca29806efeabf"
+    }
+  ]
+}

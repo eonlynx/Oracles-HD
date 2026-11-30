@@ -30,6 +30,15 @@ Data/Map Objects/oracle_*_interaction_behaviors.tsv
 Data/Map Objects/oracle_*_enemy_stats.tsv
 Data/Map Objects/oracle_*_part_stats.tsv
 Data/Maps/Map Objects/
+Data/Oracle/
+Data/Maps/Audit/oracle_*_animations.tsv
+Data/Maps/Audit/oracle_*_enemy_catalog.tsv
+Data/Maps/Audit/oracle_*_system_tables.tsv
+Data/Maps/Audit/oracle_*_room_effects.tsv
+Data/Maps/Entities/oracle_*_object_streams.tsv
+Data/Maps/Text/oracle_*_text.tsv
+Data/Maps/Scripts/oracle_*_script_commands.tsv
+Data/Maps/Scripts/oracle_*_script_macros.tsv
 Data/Maps/Scripts/oracle_*_scripts.tsv
 Data/Maps/Scripts/oracle_*_script_bindings.tsv
 Data/Maps/Entities/oracle_*_entity_placements.tsv

@@ -1,0 +1,25 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "entry": "blocka_bulk_import",
+  "game": "ages",
+  "source_root": "ooa-godot/assets/oracle",
+  "files": 4081,
+  "bytes": 8670519,
+  "generated_manifest": {
+    "path": "ages/generated_tables.manifest.tsv",
+    "sha256": "165f0a698b6ffa98ca778d713c967af2ff5690c5c9d397a9a61f6255d3687b6c"
+  },
+  "key_rows": {
+    "objects/common_enemies.tsv": 105,
+    "objects/enemy_handler_registry.tsv": 138,
+    "objects/room_object_streams.tsv": 4336,
+    "objects/room_object_labels.tsv": 2143,
+    "objects/room_object_roots.tsv": 2048,
+    "cutscenes/script_command_vocabulary.tsv": 60,
+    "metadata/enemy_behavior_tables.tsv": 3086,
+    "menu/inventory_item_slots.tsv": 16,
+    "objects/dungeon_maps.tsv": 463
+  },
+  "output_root": "Data/Oracle"
+}

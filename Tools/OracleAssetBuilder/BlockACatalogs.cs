@@ -1,0 +1,533 @@
+﻿using System.Diagnostics;
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace Oracles.Tools.AssetBuilder;
+
+/// <summary>
+/// Block A catalogs that do not depend on runtime code: source pins, the full
+/// text.yaml catalog and the native script opcode/macro catalog. These are
+/// emitted as source-cited TSV/JSON plus SHA-256 manifests.
+/// </summary>
+public static class BlockACatalogs
+{
+    private static readonly Regex ScriptOpcodeRegex = new(
+        @"\.dw\s+(?<handler>scriptCmd_[A-Za-z0-9_]+)\s*;\s*0x(?<opcode>[0-9a-fA-F]{2})",
+        RegexOptions.Compiled);
+    private static readonly Regex MacroRegex = new(
+        @"^\.MACRO\s+(?<name>[A-Za-z_][A-Za-z0-9_]*)", RegexOptions.Compiled);
+
+    public static void Build(OracleRepo repo, string mapsOutDir)
+    {
+        var pins = WriteSourcePins(repo, mapsOutDir);
+        var (bulkFiles, bulkBytes) = BulkAssetImport.Run(repo, mapsOutDir);
+        var enemies = EnemyCatalog.Build(repo, mapsOutDir);
+        var placements = WritePlacementCatalog(repo, mapsOutDir);
+        var systems = WriteSystemTables(repo, mapsOutDir);
+        var roomEffects = WriteRoomEffects(repo, mapsOutDir);
+        new EnemyStatsTable(repo).WritePartTable(repo, mapsOutDir);
+        var animations = BulkAnimationAtlas.Build(repo, mapsOutDir);
+        var texts = WriteTextCatalog(repo, mapsOutDir);
+        var (opcodes, macros) = WriteScriptCatalog(repo, mapsOutDir);
+        Console.WriteLine($"  source pins {pins}");
+        Console.WriteLine($"  bulk assets {bulkFiles} files, {bulkBytes} bytes");
+        Console.WriteLine($"  enemy rows  {enemies}");
+        Console.WriteLine($"  placements  {placements} rows");
+        Console.WriteLine($"  system data {systems} tables");
+        Console.WriteLine($"  room events {roomEffects} rows");
+        Console.WriteLine($"  animations  enemy {animations.Enemies}, part {animations.Parts}, " +
+                          $"item {animations.Items}, interaction {animations.Interactions}");
+        Console.WriteLine($"  text ids    {texts}");
+        Console.WriteLine($"  script ops  {opcodes} opcodes, {macros} macros");
+        WriteCoverage(repo, mapsOutDir, bulkFiles, bulkBytes, enemies, placements,
+            systems, roomEffects, animations, texts, opcodes, macros);
+    }
+
+    private static int WriteTextCatalog(OracleRepo repo, string mapsOutDir)
+    {
+        var path = Path.Combine(repo.Root, "text", repo.Game, "text.yaml");
+        if (!File.Exists(path))
+            throw new FileNotFoundException($"text.yaml not found: {path}");
+
+        var expected = repo.Game == "ages" ? 2824 : 1885;
+        var entries = ParseTextYaml(path);
+        if (entries.Count != expected)
+            throw new InvalidDataException(
+                $"{path}: expected {expected} unique text ids, parsed {entries.Count}.");
+
+        var directory = Path.Combine(mapsOutDir, "Text");
+        Directory.CreateDirectory(directory);
+        var outPath = Path.Combine(directory, $"oracle_{repo.Game}_text.tsv");
+        var builder = new StringBuilder();
+        builder.Append("group\tname\tindex\ttext_base64\ttext_preview\tsource_line\n");
+        foreach (var entry in entries.OrderBy(value => value.Group)
+                     .ThenBy(value => value.Name, StringComparer.Ordinal))
+        {
+            var preview = entry.Text.Replace("\\", "\\\\")
+                .Replace("\t", "\\t").Replace("\r", "").Replace("\n", "\\n");
+            builder.Append($"{entry.Group}\t{entry.Name}\t{entry.Index}\t")
+                .Append(Convert.ToBase64String(Encoding.UTF8.GetBytes(entry.Text)))
+                .Append('\t').Append(preview).Append('\t').Append(entry.Line).Append('\n');
+        }
+        File.WriteAllText(outPath, builder.ToString(), new UTF8Encoding(false));
+
+        WriteManifest(Path.ChangeExtension(outPath, ".manifest.json"), repo.Game,
+            "text", entries.Count, new[] { path }, new[] { outPath }, repo);
+        return entries.Count;
+    }
+
+    private sealed record TextEntry(int Group, string Name, int Index, string Text, int Line);
+
+    private static List<TextEntry> ParseTextYaml(string path)
+    {
+        var entries = new List<TextEntry>();
+        var names = new List<string>();
+        var indices = new List<int>();
+        var textLines = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var group = -1;
+        var entryLine = 0;
+        var inNames = false;
+        var inIndices = false;
+        var collecting = false;
+        var textIndent = -1;
+
+        void Flush(int endLine)
+        {
+            if (names.Count == 0)
+                return;
+            var text = string.Join("\n", textLines).TrimEnd('\n');
+            for (var i = 0; i < names.Count; i++)
+            {
+                if (!seen.Add(names[i]))
+                    throw new InvalidDataException($"{path}:{endLine}: duplicate text id {names[i]}.");
+                var index = indices.Count == names.Count ? indices[i]
+                    : indices.Count == 1 ? indices[0] : 0;
+                entries.Add(new TextEntry(group, names[i], index, text, entryLine));
+            }
+            names.Clear();
+            indices.Clear();
+            textLines.Clear();
+            inNames = false;
+            inIndices = false;
+            collecting = false;
+            textIndent = -1;
+        }
+
+        var lines = File.ReadAllLines(path);
+        for (var lineNumber = 0; lineNumber < lines.Length; lineNumber++)
+        {
+            var raw = lines[lineNumber];
+            var trimmed = raw.TrimEnd();
+
+            if (collecting)
+            {
+                if (trimmed.Length == 0)
+                {
+                    textLines.Add("");
+                    continue;
+                }
+                var indent = raw.Length - raw.TrimStart().Length;
+                if (textIndent < 0)
+                    textIndent = indent;
+                if (indent >= textIndent)
+                {
+                    textLines.Add(raw.Substring(textIndent));
+                    continue;
+                }
+                collecting = false;
+            }
+
+            var line = trimmed.Trim();
+            if (line.Length == 0 || line.StartsWith('#'))
+                continue;
+
+            var groupMatch = Regex.Match(line, @"^-\s*group:\s*0x(?<group>[0-9a-fA-F]+)$");
+            if (groupMatch.Success)
+            {
+                Flush(lineNumber);
+                group = ParseHex(groupMatch.Groups["group"].Value);
+                continue;
+            }
+
+            if (line.StartsWith("- name:", StringComparison.Ordinal))
+            {
+                Flush(lineNumber);
+                entryLine = lineNumber + 1;
+                var value = line["- name:".Length..].Trim();
+                if (value.Length > 0)
+                    names.Add(value);
+                else
+                    inNames = true;
+                continue;
+            }
+
+            if (inNames && line.StartsWith("- ", StringComparison.Ordinal))
+            {
+                names.Add(line[2..].Trim());
+                continue;
+            }
+
+            if (line.StartsWith("index:", StringComparison.Ordinal))
+            {
+                var value = line["index:".Length..].Trim();
+                if (value.Length > 0)
+                    indices.Add(ParseHex(value));
+                else
+                    inIndices = true;
+                inNames = false;
+                continue;
+            }
+
+            if (inIndices && line.StartsWith("- ", StringComparison.Ordinal))
+            {
+                var value = line[2..].Trim();
+                indices.Add(ParseHex(value));
+                continue;
+            }
+
+            if (line.StartsWith("text:", StringComparison.Ordinal))
+            {
+                var value = line["text:".Length..].Trim();
+                inNames = false;
+                inIndices = false;
+                if (value.StartsWith('|'))
+                {
+                    collecting = true;
+                    textLines.Clear();
+                    textIndent = -1;
+                }
+                else if (value.Length > 0)
+                {
+                    textLines.Clear();
+                    textLines.Add(Unquote(value));
+                    collecting = false;
+                }
+            }
+        }
+
+        Flush(lines.Length);
+        return entries;
+    }
+
+    private static string Unquote(string value)
+    {
+        if (value.Length >= 2 &&
+            ((value[0] == '"' && value[^1] == '"') || (value[0] == '\'' && value[^1] == '\'')))
+            return value[1..^1];
+        return value;
+    }
+
+    private static (int Opcodes, int Macros) WriteScriptCatalog(OracleRepo repo, string mapsOutDir)
+    {
+        var scripting = Path.Combine(repo.Root, "code", "scripting.s");
+        if (!File.Exists(scripting))
+            throw new FileNotFoundException($"scripting.s not found: {scripting}");
+
+        var opcodes = new List<(int Opcode, string Handler, int Line)>();
+        var lines = File.ReadAllLines(scripting);
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var match = ScriptOpcodeRegex.Match(lines[i].Trim());
+            if (!match.Success)
+                continue;
+            opcodes.Add((ParseHex(match.Groups["opcode"].Value),
+                match.Groups["handler"].Value, i + 1));
+        }
+        if (opcodes.Count != 125)
+            throw new InvalidDataException(
+                $"{scripting}: expected 125 script opcodes, found {opcodes.Count}.");
+        if (opcodes.Select(value => value.Opcode).Distinct().Count() != opcodes.Count)
+            throw new InvalidDataException($"{scripting}: duplicate script opcode.");
+        if (opcodes.Min(value => value.Opcode) != 0x80 || opcodes.Max(value => value.Opcode) != 0xfc)
+            throw new InvalidDataException($"{scripting}: expected opcode range 0x80..0xfc.");
+
+        var directory = Path.Combine(mapsOutDir, "Scripts");
+        Directory.CreateDirectory(directory);
+        var opcodePath = Path.Combine(directory, $"oracle_{repo.Game}_script_commands.tsv");
+        var builder = new StringBuilder();
+        builder.Append("opcode\thandler\tsource_line\n");
+        foreach (var entry in opcodes.OrderBy(value => value.Opcode))
+            builder.Append($"0x{entry.Opcode:x2}\t{entry.Handler}\tcode/scripting.s:{entry.Line}\n");
+        File.WriteAllText(opcodePath, builder.ToString(), new UTF8Encoding(false));
+
+        var macroFiles = new[]
+        {
+            Path.Combine(repo.Root, "include", "script_commands.s"),
+            Path.Combine(repo.Root, "include", "simplescript_commands.s"),
+            Path.Combine(repo.Root, "include", "movementscript_commands.s"),
+        };
+        var macros = new List<(string Name, string Source)>();
+        foreach (var file in macroFiles)
+        {
+            if (!File.Exists(file))
+                continue;
+            var relative = Path.GetRelativePath(repo.Root, file).Replace('\\', '/');
+            var fileLines = File.ReadAllLines(file);
+            for (var i = 0; i < fileLines.Length; i++)
+            {
+                var match = MacroRegex.Match(fileLines[i].Trim());
+                if (match.Success)
+                    macros.Add((match.Groups["name"].Value, $"{relative}:{i + 1}"));
+            }
+        }
+
+        var macroPath = Path.Combine(directory, $"oracle_{repo.Game}_script_macros.tsv");
+        builder.Clear();
+        builder.Append("macro\tsource\n");
+        foreach (var macro in macros.OrderBy(value => value.Name, StringComparer.Ordinal))
+            builder.Append($"{macro.Name}\t{macro.Source}\n");
+        File.WriteAllText(macroPath, builder.ToString(), new UTF8Encoding(false));
+
+        WriteManifest(Path.ChangeExtension(opcodePath, ".manifest.json"), repo.Game,
+            "script_commands", opcodes.Count, new[] { scripting }, new[] { opcodePath }, repo);
+        WriteManifest(Path.ChangeExtension(macroPath, ".manifest.json"), repo.Game,
+            "script_macros", macros.Count, macroFiles.Where(File.Exists).ToArray(),
+            new[] { macroPath }, repo);
+        return (opcodes.Count, macros.Count);
+    }
+
+    private static void WriteCoverage(OracleRepo repo, string mapsOutDir,
+        int bulkFiles, long bulkBytes, int enemies, int placements, int systems,
+        int roomEffects, (int Enemies, int Parts, int Items, int Interactions) animations,
+        int texts, int opcodes, int macros)
+    {
+        var path = Path.Combine(mapsOutDir, "Audit", $"oracle_{repo.Game}_blocka_coverage.json");
+        var coverage = new
+        {
+            tool = "OracleAssetBuilder",
+            format = 1,
+            entry = "blocka_coverage",
+            game = repo.Game,
+            bulk = new { files = bulkFiles, bytes = bulkBytes },
+            enemy_catalog_rows = enemies,
+            object_stream_rows = placements,
+            system_tables = systems,
+            room_effect_rows = roomEffects,
+            animations = new
+            {
+                enemy = animations.Enemies,
+                part = animations.Parts,
+                item = animations.Items,
+                interaction = animations.Interactions,
+            },
+            text_ids = texts,
+            script_opcodes = opcodes,
+            script_macros = macros,
+        };
+        File.WriteAllText(path, JsonSerializer.Serialize(coverage,
+            new JsonSerializerOptions { WriteIndented = true }) + "\n", new UTF8Encoding(false));
+        WriteManifest(Path.ChangeExtension(path, ".manifest.json"), repo.Game,
+            "blocka_coverage", 1, Array.Empty<string>(), new[] { path }, repo);
+    }
+
+    private static int WriteRoomEffects(OracleRepo repo, string mapsOutDir)
+    {
+        var rows = new List<(int Group, int Room, int Handler, string Map)>();
+        foreach (var map in Directory.EnumerateFiles(mapsOutDir,
+                     $"oracle_{repo.Game}_*.map", SearchOption.TopDirectoryOnly)
+                     .OrderBy(path => path, StringComparer.Ordinal))
+        {
+            var lines = File.ReadAllLines(map);
+            var start = Array.FindIndex(lines, line => line == "#oracle-room-effects v1");
+            if (start < 0 || start + 1 >= lines.Length)
+                continue;
+            var count = int.Parse(lines[start + 1], CultureInfo.InvariantCulture);
+            if (start + 2 + count > lines.Length)
+                throw new InvalidDataException($"{map}: truncated room-effects section.");
+            for (var i = 0; i < count; i++)
+            {
+                var cells = lines[start + 2 + i].Split(';');
+                if (cells.Length < 3)
+                    throw new InvalidDataException($"{map}: malformed room effect '{lines[start + 2 + i]}'.");
+                rows.Add((int.Parse(cells[0], CultureInfo.InvariantCulture),
+                    int.Parse(cells[1], CultureInfo.InvariantCulture),
+                    int.Parse(cells[2], CultureInfo.InvariantCulture),
+                    Path.GetFileName(map)));
+            }
+        }
+
+        var expected = repo.Game == "ages" ? 995 : 0;
+        if (expected > 0 && rows.Count != expected)
+            throw new InvalidDataException(
+                $"room effects: expected {expected}, found {rows.Count} across generated maps.");
+
+        var path = Path.Combine(mapsOutDir, "Audit", $"oracle_{repo.Game}_room_effects.tsv");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var builder = new StringBuilder();
+        builder.Append("group\troom\thandler\tsource_map\n");
+        foreach (var row in rows.OrderBy(value => value.Group).ThenBy(value => value.Room)
+                     .ThenBy(value => value.Handler))
+            builder.Append($"{row.Group}\t0x{row.Room:x2}\t{row.Handler}\t{row.Map}\n");
+        File.WriteAllText(path, builder.ToString(), new UTF8Encoding(false));
+        WriteManifest(Path.ChangeExtension(path, ".manifest.json"), repo.Game,
+            "room_effects", rows.Count, Array.Empty<string>(), new[] { path }, repo);
+        return rows.Count;
+    }
+
+    private static int WritePlacementCatalog(OracleRepo repo, string mapsOutDir)
+    {
+        var source = Path.Combine(Environment.CurrentDirectory, "Data", "Oracle",
+            repo.Game, "objects", "room_object_streams.tsv");
+        if (!File.Exists(source))
+            throw new FileNotFoundException($"canonical placement stream missing: {source}");
+        var directory = Path.Combine(mapsOutDir, "Entities");
+        Directory.CreateDirectory(directory);
+        var output = Path.Combine(directory, $"oracle_{repo.Game}_object_streams.tsv");
+        File.Copy(source, output, true);
+        var rows = Math.Max(0, File.ReadLines(output).Count() - 1);
+        if (rows < 4000)
+            throw new InvalidDataException($"{output}: expected the full native object stream, got {rows} rows.");
+        WriteManifest(Path.ChangeExtension(output, ".manifest.json"), repo.Game,
+            "object_streams", rows, new[] { source }, new[] { output }, repo);
+        return rows;
+    }
+
+    private static int WriteSystemTables(OracleRepo repo, string mapsOutDir)
+    {
+        var root = Path.Combine(Environment.CurrentDirectory, "Data", "Oracle", repo.Game);
+        var patterns = new[]
+        {
+            "ring", "seed", "harp", "dungeon", "inventory", "save", "treasure",
+            "item", "part", "shop", "gasha", "maple", "companion", "animal",
+        };
+        var files = Directory.EnumerateFiles(root, "*.tsv", SearchOption.AllDirectories)
+            .Where(path => patterns.Any(pattern =>
+                Path.GetFileName(path).Contains(pattern, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(path => path, StringComparer.Ordinal)
+            .ToArray();
+
+        var output = Path.Combine(mapsOutDir, "Audit", $"oracle_{repo.Game}_system_tables.tsv");
+        Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+        var builder = new StringBuilder();
+        builder.Append("path\trows\tbytes\tsha256\n");
+        foreach (var path in files)
+        {
+            var relative = Path.GetRelativePath(root, path).Replace('\\', '/');
+            builder.Append($"{relative}\t{Math.Max(0, File.ReadLines(path).Count() - 1)}\t")
+                .Append($"{new FileInfo(path).Length}\t{OracleRepo.Sha256(path)}\n");
+        }
+        File.WriteAllText(output, builder.ToString(), new UTF8Encoding(false));
+        WriteManifest(Path.ChangeExtension(output, ".manifest.json"), repo.Game,
+            "system_tables", files.Length, files, new[] { output }, repo);
+        return files.Length;
+    }
+
+    private static string WriteSourcePins(OracleRepo repo, string mapsOutDir)
+    {
+        var roots = new Dictionary<string, string>
+        {
+            ["oracles-hd"] = Environment.CurrentDirectory,
+            ["oracles-disasm"] = repo.Root,
+            ["ooa-godot"] = Path.GetFullPath(Path.Combine(repo.Root, "..", "..", "..", "ooa-godot")),
+            ["links-awakening-dx-hd"] = Path.GetFullPath(Path.Combine(repo.Root, "..", "..", "..", "Links-Awakening-DX-HD")),
+            ["oracles-decomp"] = Path.GetFullPath(Path.Combine(repo.Root, "..", "..", "..", "oracles-decomp")),
+            ["top"] = Path.GetFullPath(Path.Combine(repo.Root, "..", "..", "..", "top")),
+        };
+        var sources = new List<object>();
+        foreach (var (name, root) in roots.OrderBy(value => value.Key))
+        {
+            sources.Add(new
+            {
+                name,
+                commit = GitCommit(root),
+                exists = Directory.Exists(root),
+            });
+        }
+
+        var inputs = new[]
+        {
+            Path.Combine(repo.DataDir, "enemyData.s"),
+            Path.Combine(repo.DataDir, "partData.s"),
+            Path.Combine(repo.Root, "text", repo.Game, "text.yaml"),
+            Path.Combine(repo.Root, "code", "scripting.s"),
+            Path.Combine(repo.Root, "include", "script_commands.s"),
+        }.Where(File.Exists).Select(path => new
+        {
+            path = Path.GetRelativePath(repo.Root, path).Replace('\\', '/'),
+            sha256 = OracleRepo.Sha256(path),
+        }).ToArray();
+
+        var output = Path.Combine(mapsOutDir, $"oracle_{repo.Game}_source_pins.json");
+        Directory.CreateDirectory(mapsOutDir);
+        var document = new
+        {
+            tool = "OracleAssetBuilder",
+            format = 1,
+            game = repo.Game,
+            sources,
+            inputs,
+        };
+        File.WriteAllText(output, JsonSerializer.Serialize(document,
+            new JsonSerializerOptions { WriteIndented = true }) + "\n", new UTF8Encoding(false));
+        return output;
+    }
+
+    private static string GitCommit(string root)
+    {
+        if (!Directory.Exists(Path.Combine(root, ".git")) &&
+            !File.Exists(Path.Combine(root, ".git")))
+            return "not-a-git-checkout";
+        try
+        {
+            using var process = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = "git",
+                    Arguments = "-C \"" + root + "\" rev-parse HEAD",
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                },
+            };
+            process.Start();
+            var output = process.StandardOutput.ReadToEnd().Trim();
+            process.WaitForExit(5000);
+            return process.ExitCode == 0 && output.Length > 0 ? output : "unknown";
+        }
+        catch
+        {
+            return "git-unavailable";
+        }
+    }
+
+    private static void WriteManifest(string path, string game, string entry, int rows,
+        IReadOnlyList<string> inputPaths, IReadOnlyList<string> outputPaths, OracleRepo repo)
+    {
+        var manifest = new
+        {
+            tool = "OracleAssetBuilder",
+            format = 1,
+            game,
+            entry,
+            rows,
+            inputs = inputPaths.Where(File.Exists).Select(input => new
+            {
+                path = Path.GetRelativePath(repo.Root, input).Replace('\\', '/'),
+                sha256 = OracleRepo.Sha256(input),
+            }).ToArray(),
+            outputs = outputPaths.Where(File.Exists).Select(output => new
+            {
+                path = Path.GetRelativePath(repo.Root, output).Replace('\\', '/'),
+                sha256 = OracleRepo.Sha256(output),
+            }).ToArray(),
+        };
+        File.WriteAllText(path, JsonSerializer.Serialize(manifest,
+            new JsonSerializerOptions { WriteIndented = true }) + "\n", new UTF8Encoding(false));
+    }
+
+    private static int ParseHex(string value)
+    {
+        value = value.Trim();
+        if (value.StartsWith('$'))
+            value = value[1..];
+        else if (value.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            value = value[2..];
+        return int.Parse(value, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+    }
+}
+

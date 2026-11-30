@@ -1,0 +1,27 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "game": "ages",
+  "entry": "script_macros",
+  "rows": 110,
+  "inputs": [
+    {
+      "path": "include/script_commands.s",
+      "sha256": "2b1c77981a7303e844d38a667c849506ceac4df425e91e90b83ff1e658a703e5"
+    },
+    {
+      "path": "include/simplescript_commands.s",
+      "sha256": "648c041d9898f5a6eb2b78b11b6e0bc67309c89b67d9077f69b3572eb93d8684"
+    },
+    {
+      "path": "include/movementscript_commands.s",
+      "sha256": "36025d2b167be74e4580f87332af0ad163676e3bca508c14e7f1b1d373db3967"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "../../Data/Maps/Scripts/oracle_ages_script_macros.tsv",
+      "sha256": "f756163f0ce285e45b78d7860a489d17ef8b53ba93d501ff6b03cbed9a397ad6"
+    }
+  ]
+}

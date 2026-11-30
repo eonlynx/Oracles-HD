@@ -17,6 +17,7 @@ public sealed record InteractionGraphics(int GfxHeader, int TileBase, int Palett
 
 public sealed record EnemyDataRow(int GfxHeader, int Collision, string? SubidTable, int Flags);
 public sealed record EnemySubidRow(int Extra, int Flags);
+public sealed record ItemDataRow(int GfxHeader, int TileBase, int Palette);
 
 public sealed record ComposedSprite(RgbaImage Image, int OffsetX, int OffsetY);
 
@@ -47,12 +48,13 @@ public sealed class InteractionSprites
         @"\.dw\s+(?<label>[A-Za-z_][A-Za-z0-9_]*)", RegexOptions.Compiled);
 
     private static readonly Regex AnimationLabelRegex = new(
-        @"^(?:interaction|enemy|part)Animation(?<id>[0-9a-fA-F]+)(?<loop>Loop)?:\s*$", RegexOptions.Compiled);
+        @"^(?:interaction|enemy|part|item)Animation(?<id>[0-9a-fA-F]+)(?<loop>Loop)?:\s*$", RegexOptions.Compiled);
 
     private static readonly Regex HexByteRegex = new(
         @"\$(?<value>[0-9a-fA-F]{1,2})", RegexOptions.Compiled);
 
     private readonly string _gfxDir;
+    private readonly string _gfxFallbackDir;
     private readonly string _gfxCommonDir;
     private readonly Dictionary<int, InteractionGraphics> _inlineData = new();
     private readonly Dictionary<string, List<InteractionGraphics>> _subidData = new(StringComparer.Ordinal);
@@ -67,23 +69,32 @@ public sealed class InteractionSprites
     private readonly Rgba[][] _palettes;
     private readonly Dictionary<int, EnemyDataRow> _enemyData = new();
     private readonly Dictionary<string, List<EnemySubidRow>> _enemySubidData = new(StringComparer.Ordinal);
+    private readonly Dictionary<int, ItemDataRow> _itemData = new();
 
     public InteractionSprites(OracleRepo repo)
     {
         _gfxDir = repo.GfxCompressibleDir;
+        _gfxFallbackDir = repo.GfxDir;
         _gfxCommonDir = repo.GfxCommonDir;
 
         LoadInteractionData(Path.Combine(repo.DataDir, "interactionData.s"));
         LoadGfxHeaders(Path.Combine(repo.DataDir, "objectGfxHeaders.s"));
         LoadEnemyData(Path.Combine(repo.DataDir, "enemyData.s"));
+        LoadItemData(Path.Combine(repo.DataDir, "itemData.s"));
         LoadAnimations(Path.Combine(repo.DataDir, "interactionAnimations.s"));
         LoadAnimations(Path.Combine(repo.DataDir, "enemyAnimations.s"));
         LoadAnimations(Path.Combine(repo.DataDir, "partAnimations.s"));
         LoadOamBlocks(Path.Combine(repo.DataDir, "interactionOamData.s"));
         LoadOamBlocks(Path.Combine(repo.DataDir, "enemyOamData.s"));
         LoadOamBlocks(Path.Combine(repo.DataDir, "partOamData.s"));
+        // Items are common to both games.
+        var commonData = Path.Combine(repo.Root, "data");
+        LoadAnimations(Path.Combine(commonData, "itemAnimations.s"));
+        LoadOamBlocks(Path.Combine(commonData, "itemOamData.s"));
         _palettes = LoadStandardPalettes(Path.Combine(repo.DataDir, "paletteData.s"));
     }
+
+    public string LastCompositionFailure { get; private set; } = "";
 
     public bool TryCompose(int interactionId, int subid, out ComposedSprite[] frames,
         out int[] durations, out int loopStart,
@@ -93,29 +104,38 @@ public sealed class InteractionSprites
         frames = Array.Empty<ComposedSprite>();
         durations = Array.Empty<int>();
         loopStart = 0;
+        LastCompositionFailure = "";
         if (!TryGetGraphics(interactionId, subid, out var graphics) || graphics.GfxHeader == 0)
+        {
+            LastCompositionFailure = "graphics";
             return false;
+        }
 
-        // Palettes 6/7 are room/object sprite palettes loaded at runtime; the
-        // importer only has the standard 0-5 set. Do not fall back to a wrong
-        // palette (e.g. the post-game Link statue $6b:$15 uses palette 6).
-        if (graphics.Palette >= _palettes.Length &&
-            (paletteOverrides == null || !paletteOverrides.ContainsKey(graphics.Palette)))
-            return false;
-
+        // Palettes 6/7 are room/object palettes loaded at runtime. The Block A
+        // catalog composes all frames with palette 0 as a deterministic
+        // placeholder; Block D applies the room palette before drawing.
         var animationTable = $"interaction{interactionId:x2}Animations";
         if (!_animationTables.TryGetValue(animationTable, out var animations) || animations.Count == 0)
+        {
+            LastCompositionFailure = "animation-table";
             return false;
+        }
 
         var animationIndex = Math.Clamp(animationOverride ?? graphics.DefaultAnimation,
             0, animations.Count - 1);
         var animationLabel = animations[animationIndex];
         if (!_animations.TryGetValue(animationLabel, out var animation))
+        {
+            LastCompositionFailure = $"animation-definition {animationLabel}";
             return false;
+        }
 
         var pointerKey = $"interaction{interactionId:x2}OamDataPointers";
         if (!_oamPointerStarts.TryGetValue(pointerKey, out var pointerStart))
+        {
+            LastCompositionFailure = "oam-pointer-table";
             return false;
+        }
 
         // A continuation object-gfx sheet is part of the native loaded-object
         // graphics chain. Detect the need from the OAM tiles themselves: any
@@ -141,7 +161,10 @@ public sealed class InteractionSprites
 
         var sheet = GetSheetWithContinuation(graphics.GfxHeader, maxCell);
         if (sheet == null)
+        {
+            LastCompositionFailure = $"gfx-header ${graphics.GfxHeader:x2} max-cell {maxCell}";
             return false;
+        }
 
         var blocksByFrame = new List<OamBlock[]>();
         var frameDurations = new List<int>();
@@ -158,18 +181,10 @@ public sealed class InteractionSprites
         }
 
         if (blocksByFrame.Count == 0)
+        {
+            LastCompositionFailure = "oam-blocks";
             return false;
-
-        // Skip the whole interaction if any OAM block selects palette 6/7;
-        // a partial sprite would be worse than omitting it.
-        foreach (var blocks in blocksByFrame)
-            foreach (var block in blocks)
-            {
-                var palette = (graphics.Palette ^ (block.Flags & 0x07)) & 0x07;
-                if (palette >= _palettes.Length &&
-                    (paletteOverrides == null || !paletteOverrides.ContainsKey(palette)))
-                    return false;
-            }
+        }
 
         var minX = int.MaxValue;
         var minY = int.MaxValue;
@@ -263,6 +278,109 @@ public sealed class InteractionSprites
     /// Composes one cardinal enemy animation (0=up, 1=right, 2=down, 3=left
     /// as stored in enemyAnimations.s).
     /// </summary>
+    public bool EnemyHasGraphics(int enemyId, int subid)
+    {
+        return TryGetEnemyGraphics(enemyId, subid, out var graphics) &&
+               graphics.GfxHeader != 0;
+    }
+
+    public int EnemySubidCount(int enemyId)
+    {
+        if (_enemyData.TryGetValue(enemyId, out var row) && row.SubidTable != null &&
+            _enemySubidData.TryGetValue(row.SubidTable, out var rows) && rows.Count > 0)
+            return rows.Count;
+        return 1;
+    }
+
+    public int EnemyAnimationCount(int enemyId) =>
+        _animationTables.TryGetValue($"enemy{enemyId:x2}Animations", out var rows) ? rows.Count : 0;
+
+    public int PartAnimationCount(int partId) =>
+        _animationTables.TryGetValue($"part{partId:x2}Animations", out var rows) ? rows.Count : 0;
+
+    public int ItemAnimationCount(int itemId) =>
+        _animationTables.TryGetValue($"item{itemId:x2}Animations", out var rows) ? rows.Count : 0;
+
+    public IReadOnlyCollection<int> ItemIds => _itemData.Keys;
+
+    public bool ItemHasGraphics(int itemId) =>
+        _itemData.TryGetValue(itemId, out var graphics) && graphics.GfxHeader != 0;
+
+    public int InteractionSubidCount(int interactionId)
+    {
+        var key = $"interaction{interactionId:x2}SubidData";
+        return _subidData.TryGetValue(key, out var rows) && rows.Count > 0 ? rows.Count : 1;
+    }
+
+    public int InteractionAnimationCount(int interactionId) =>
+        _animationTables.TryGetValue($"interaction{interactionId:x2}Animations", out var rows)
+            ? rows.Count : 0;
+
+    public bool InteractionHasGraphics(int interactionId, int subid) =>
+        TryGetGraphics(interactionId, subid, out var graphics) && graphics.GfxHeader != 0;
+
+    public bool TryComposeInteractionAnimation(int interactionId, int subid,
+        int animationIndex, out ComposedSprite[] frames, out int[] durations, out int loopStart)
+    {
+        return TryCompose(interactionId, subid, out frames, out durations, out loopStart,
+            animationOverride: animationIndex);
+    }
+
+    public bool TryComposeEnemyAnimation(int enemyId, int subid, int animationIndex,
+        out ComposedSprite[] frames, out int[] durations, out int loopStart)
+    {
+        return TryComposeEnemyDirection(enemyId, subid, animationIndex,
+            out frames, out durations, out loopStart);
+    }
+
+    public bool TryComposePartAnimation(int partId, int gfxHeader, int tileBase,
+        int palette, int animationIndex, out ComposedSprite[] frames,
+        out int[] durations, out int loopStart)
+    {
+        frames = Array.Empty<ComposedSprite>();
+        durations = Array.Empty<int>();
+        loopStart = 0;
+        var animationTable = $"part{partId:x2}Animations";
+        var pointerTable = $"part{partId:x2}OamDataPointers";
+        if (!_animationTables.TryGetValue(animationTable, out var animations) ||
+            animations.Count == 0 ||
+            !_oamPointerStarts.ContainsKey(pointerTable))
+            return false;
+
+        var key = 0x500 + partId * 0x10 + animationIndex;
+        _inlineData[key] = new InteractionGraphics(gfxHeader, tileBase, palette, 0);
+        _animationTables[$"interaction{key:x}Animations"] = animations;
+        _oamPointerStarts[$"interaction{key:x}OamDataPointers"] =
+            _oamPointerStarts[pointerTable];
+        return TryCompose(key, 0, out frames, out durations, out loopStart,
+            animationOverride: animationIndex);
+    }
+
+    public bool TryComposeItemAnimation(int itemId, int animationIndex,
+        out ComposedSprite[] frames, out int[] durations, out int loopStart)
+    {
+        frames = Array.Empty<ComposedSprite>();
+        durations = Array.Empty<int>();
+        loopStart = 0;
+        if (!_itemData.TryGetValue(itemId, out var graphics))
+            return false;
+        var animationTable = $"item{itemId:x2}Animations";
+        var pointerTable = $"item{itemId:x2}OamDataPointers";
+        if (!_animationTables.TryGetValue(animationTable, out var animations) ||
+            animations.Count == 0 ||
+            !_oamPointerStarts.ContainsKey(pointerTable))
+            return false;
+
+        var key = 0x600 + itemId * 0x10 + animationIndex;
+        _inlineData[key] = new InteractionGraphics(graphics.GfxHeader,
+            graphics.TileBase, graphics.Palette, 0);
+        _animationTables[$"interaction{key:x}Animations"] = animations;
+        _oamPointerStarts[$"interaction{key:x}OamDataPointers"] =
+            _oamPointerStarts[pointerTable];
+        return TryCompose(key, 0, out frames, out durations, out loopStart,
+            animationOverride: animationIndex);
+    }
+
     public bool TryComposeEnemyDirection(int enemyId, int subid, int animationIndex,
         out ComposedSprite[] frames, out int[] durations, out int loopStart)
     {
@@ -318,9 +436,7 @@ public sealed class InteractionSprites
         var palette = (graphics.Palette ^ (block.Flags & 0x07)) & 0x07;
         var colors = paletteOverrides != null && paletteOverrides.TryGetValue(palette, out var overrideColors)
             ? overrideColors
-            : palette >= _palettes.Length ? null : _palettes[palette];
-        if (colors == null)
-            return;
+            : palette < _palettes.Length ? _palettes[palette] : _palettes[0];
 
         for (var y = 0; y < 16; y++)
         {
@@ -383,7 +499,11 @@ public sealed class InteractionSprites
     {
         var path = Path.Combine(_gfxDir, name + ".png");
         if (!File.Exists(path))
+            path = Path.Combine(_gfxFallbackDir, name + ".png");
+        if (!File.Exists(path))
             path = Path.Combine(_gfxCommonDir, name + ".png");
+        if (!File.Exists(path))
+            path = Path.Combine(Path.GetDirectoryName(_gfxDir)!, "common", name + ".png");
         if (!File.Exists(path))
             return null;
         var image = Png.LoadIndexed2bpp(path);
@@ -571,6 +691,26 @@ public sealed class InteractionSprites
         }
     }
 
+    private void LoadItemData(string path)
+    {
+        if (!File.Exists(path))
+            return;
+        var regex = new Regex(
+            @"^\.db\s+\$(?<gfx>[0-9a-fA-F]{2})\s+\$(?<tile>[0-9a-fA-F]{2})\s+" +
+            @"\$(?<flags>[0-9a-fA-F]{2})\s*;\s*\$(?<id>[0-9a-fA-F]{2})",
+            RegexOptions.Compiled);
+        foreach (var raw in File.ReadLines(path))
+        {
+            var match = regex.Match(raw.Trim());
+            if (!match.Success)
+                continue;
+            _itemData[ParseHex(match.Groups["id"].Value)] = new ItemDataRow(
+                ParseHex(match.Groups["gfx"].Value),
+                ParseHex(match.Groups["tile"].Value),
+                ParseHex(match.Groups["flags"].Value) & 0x07);
+        }
+    }
+
     private void LoadAnimations(string path)
     {
         var lines = File.ReadAllLines(path);
@@ -589,11 +729,13 @@ public sealed class InteractionSprites
                 currentTable = label.Groups["label"].Value;
                 if ((currentTable.StartsWith("interaction", StringComparison.Ordinal) ||
                      currentTable.StartsWith("enemy", StringComparison.Ordinal) ||
-                     currentTable.StartsWith("part", StringComparison.Ordinal)) &&
+                     currentTable.StartsWith("part", StringComparison.Ordinal) ||
+                     currentTable.StartsWith("item", StringComparison.Ordinal)) &&
                     currentTable.EndsWith("Animations", StringComparison.Ordinal) &&
                     currentTable != "interactionAnimationTable" &&
                     currentTable != "enemyAnimationTable" &&
-                    currentTable != "partAnimationTable")
+                    currentTable != "partAnimationTable" &&
+                    currentTable != "itemAnimationTable")
                 {
                     tableOrder.Add(currentTable);
                     tableValues[currentTable] = new List<string>();
@@ -611,7 +753,8 @@ public sealed class InteractionSprites
             var dw = DwRegex.Match(line);
             if (dw.Success && (dw.Groups["label"].Value.StartsWith("interactionAnimation", StringComparison.Ordinal) ||
                     dw.Groups["label"].Value.StartsWith("enemyAnimation", StringComparison.Ordinal) ||
-                    dw.Groups["label"].Value.StartsWith("partAnimation", StringComparison.Ordinal)))
+                    dw.Groups["label"].Value.StartsWith("partAnimation", StringComparison.Ordinal) ||
+                    dw.Groups["label"].Value.StartsWith("itemAnimation", StringComparison.Ordinal)))
                 tableValues[currentTable].Add(dw.Groups["label"].Value);
         }
 
@@ -638,7 +781,8 @@ public sealed class InteractionSprites
                 var name = label.Groups["label"].Value;
                 if ((name.StartsWith("interaction", StringComparison.Ordinal) ||
                      name.StartsWith("enemy", StringComparison.Ordinal) ||
-                     name.StartsWith("part", StringComparison.Ordinal)) &&
+                     name.StartsWith("part", StringComparison.Ordinal) ||
+                     name.StartsWith("item", StringComparison.Ordinal)) &&
                     name.EndsWith("OamDataPointers", StringComparison.Ordinal))
                     _oamPointerStarts[name] = _oamPointerStream.Count;
                 continue;
@@ -647,7 +791,8 @@ public sealed class InteractionSprites
             var dw = DwRegex.Match(line);
             if (dw.Success && (dw.Groups["label"].Value.StartsWith("interactionOamData", StringComparison.Ordinal) ||
                 dw.Groups["label"].Value.StartsWith("enemyOamData", StringComparison.Ordinal) ||
-                dw.Groups["label"].Value.StartsWith("partOamData", StringComparison.Ordinal)))
+                dw.Groups["label"].Value.StartsWith("partOamData", StringComparison.Ordinal) ||
+                dw.Groups["label"].Value.StartsWith("itemOamData", StringComparison.Ordinal)))
                 _oamPointerStream.Add(dw.Groups["label"].Value);
         }
 

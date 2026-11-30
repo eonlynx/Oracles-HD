@@ -1,0 +1,19 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "game": "ages",
+  "entry": "object_streams",
+  "rows": 4336,
+  "inputs": [
+    {
+      "path": "../../Data/Oracle/ages/objects/room_object_streams.tsv",
+      "sha256": "6e74ce81dd1258f35cf5392c519893d811e420d2c7ee8ad141c07b3465969021"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "../../Data/Maps/Entities/oracle_ages_object_streams.tsv",
+      "sha256": "6e74ce81dd1258f35cf5392c519893d811e420d2c7ee8ad141c07b3465969021"
+    }
+  ]
+}

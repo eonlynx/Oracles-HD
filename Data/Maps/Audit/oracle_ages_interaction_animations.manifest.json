@@ -1,0 +1,35 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "entry": "interaction_animations",
+  "game": "ages",
+  "rows": 5017,
+  "inputs": [
+    {
+      "path": "data/ages/interactionAnimations.s",
+      "sha256": "362fe60cf3c5f4613430f4596d330a19947890fe2e69cfad1da329a3229e5d3e"
+    },
+    {
+      "path": "data/ages/interactionOamData.s",
+      "sha256": "6153a9642689f0c6b9c7bc19a644bfd011d28faab315423f09fb309e0289486e"
+    },
+    {
+      "path": "data/ages/interactionData.s",
+      "sha256": "f7d7945b32dba38e77f205d5cc24aab462ac9faea344e8f06862647da7aeed1e"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "Data/Maps/Audit/oracle_ages_interaction_animations.tsv",
+      "sha256": "3bf95913dca8478fc0f79f7b86547961e5abaf21d7b4d0caca9ac320b46e6f97"
+    },
+    {
+      "path": "Data/Map Objects/oracle_ages_interaction_animations.png",
+      "sha256": "29dad7ad37037d621a39ff6c0b44cd0c9fb73d616601f4c74857ef309ad087b1"
+    },
+    {
+      "path": "Data/Map Objects/oracle_ages_interaction_animations.atlas",
+      "sha256": "9763dda53c9038e5d1adeacea4c245ba245d82d4d8ef2f70c89a61e7fbcdd921"
+    }
+  ]
+}

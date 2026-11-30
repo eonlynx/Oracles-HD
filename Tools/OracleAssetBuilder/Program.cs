@@ -50,6 +50,7 @@ public static class Program
             "overworld" => BuildOverworld(content, group, oracleOptions, outDir, tilesetsDir),
             "interiors" => BuildInteriors(content, oracleOptions, options, outDir, tilesetsDir),
             "dungeons" => BuildDungeons(content, oracleOptions, options, outDir, tilesetsDir),
+            "blocka" => BuildBlockA(content, outDir),
             "audit" => BuildAudit(content, outDir),
             "inspect" => Inspect(content, options, oracleOptions),
             "inspect-anim" => InspectAnim(content, options),
@@ -152,6 +153,13 @@ public static class Program
         return 0;
     }
 
+    private static int BuildBlockA(OracleContent content, string outDir)
+    {
+        Console.WriteLine($"OracleAssetBuilder: {content.Repo.Game} Block A catalogs");
+        BlockACatalogs.Build(content.Repo, outDir);
+        return 0;
+    }
+
     private static int BuildAudit(OracleContent content, string outDir)
     {
         DependencyAudit.Build(content.Repo, outDir, out var warnings);
@@ -251,6 +259,7 @@ public static class Program
               room       Render one room and emit a DX-HD .map + tileset atlas
               overworld  Stitch all OUTDOORS rooms of a group into one DX-HD map
               interiors  Build present-day interiors reachable from group 0 + warps
+              blocka     Emit the deterministic Block A catalogs (text/scripts/pins)
               inspect   Print a tileset's tables
 
             Options:

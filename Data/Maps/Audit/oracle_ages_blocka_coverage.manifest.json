@@ -1,0 +1,14 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "game": "ages",
+  "entry": "blocka_coverage",
+  "rows": 1,
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "../../Data/Maps/Audit/oracle_ages_blocka_coverage.json",
+      "sha256": "2ff356e58fa1402f95e5f532d5150483c07c59100bcb893c56e0ed50b34c96f7"
+    }
+  ]
+}

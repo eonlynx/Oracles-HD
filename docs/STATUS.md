@@ -28,9 +28,31 @@ version:
 | Text | 0 of 2,824 Ages IDs | full text.yaml import |
 | Systems | 0 rings/seeds/Harp/minimap/`$550` save/Oracle audio | full parity |
 
-No Block A work starts until the plan is approved. `ENEMY_MAPPING.md` remains
-the per-ID enemy classification; `FULL_PORT_PLAN.md` supersedes older coverage
-counts in this file where they disagree.
+### Block A complete (2026-11-30)
+
+`blocka --game ages` now produces the deterministic data layer:
+
+| Catalog | Rows |
+|---|---:|
+| Upstream bulk pack | 4,081 files / 8,670,519 bytes |
+| Enemy catalog | 105 |
+| Native object streams | 4,336 |
+| System tables | 211 |
+| Room effects | 995 |
+| Enemy animation sets | 218 |
+| Part animation sets | 285 |
+| Item animation sets | 12 |
+| Interaction animation sets | 5,017 |
+| Text IDs | 2,824 |
+| Script opcodes / macros | 125 / 110 |
+
+The raw pack is `Data/Oracle/` (gitignored); source pins, catalogs, coverage
+and SHA-256 manifests are committed. No `.ani` files are generated. Palette 6/7
+frames use a deterministic palette-0 placeholder until Block D applies the
+room palette. `ENEMY_MAPPING.md` remains the per-ID classification;
+`FULL_PORT_PLAN.md` supersedes older coverage counts where they disagree.
+
+The next gate is **Block B (generic adapter + complete spawn)**, not Block A.
 
 ## 1. Engine and platform
 
@@ -178,26 +200,28 @@ Estimates are phase-weighted, not line counts:
 
 | Track | Estimate | Basis |
 |---|---|---|
-| Ages asset layer | ~75-80 % | Maps, tilesets, palettes, collisions/terrain, 616 interaction frames and first enemy/part atlas; missing all non-Octorok sprites/anims, text/audio/room gfx. |
-| Ages runtime | ~15-20 % | Walking, camera, tile collisions, terrain, room lifecycle, script/entity skeletons; missing generic entity/combat, UI, save, audio, text. |
-| Ages content (enemies, bosses, items, scripts, progression) | ~3-5 % | 1 of 64 species, 2 NPC bindings, 0 bosses/items/rings/essences; 995 room effects mostly no-op. |
+| Ages asset layer | ~90 % | Maps, tilesets, palettes, collisions/terrain, all animation sets, text, scripts, placements and system tables imported; remaining room gfx/audio. |
+| Ages runtime | ~15-20 % | Walking, camera, tile collisions, terrain, room lifecycle, script/entity skeletons; missing generic entity/combat, UI, save, audio, text rendering. |
+| Ages content (enemies, bosses, items, scripts, progression) | ~3-5 % | Data imported but 1 of 64 species hosted, 2 NPC bindings, 0 bosses/items/rings; 995 room effects still no-op. |
 | Seasons | ~5 % | Basic tables only. |
-| Overall project | ~15-20 % | Maps are ahead; behaviour/content is the long pole. |
+| Overall project | ~20-25 % | Block A data is green; behaviour/content is the long pole. |
 
 ## 5. Next milestone
 
-The incremental P0/P1 path is superseded by `FULL_PORT_PLAN.md`. The next
-authorized milestone is **Block A (bulk deterministic import)** after approval
-of the six decisions in `FULL_PORT_PLAN.md` section 8:
+Block A is complete and deterministic (see `VERIFICATION.md` section 2.1). The
+next authorized milestone is **Block B (generic entity adapter + complete
+spawn)**: consume the catalogs, replace the per-species factory, and make every
+native object stream placement appear with body/draw/shadow/animation/collision.
+The six decisions remain closed:
 
-1. pin source commits;
-2. adopt the `ooa-godot` importer contracts;
-3. make `$550` save authoritative;
-4. keep this phase WindowsDX-only;
-5. namespace Oracle templates/IDs;
+1. source commits are pinned in `oracle_ages_source_pins.json`;
+2. the `ooa-godot` contracts are the upstream data pack;
+3. `$550` remains the authoritative save design;
+4. this phase is WindowsDX-only;
+5. Oracle IDs are namespaced;
 6. Ages first, Seasons after the Ages gate.
 
-No runtime enemy/script/UI work should start before Block A's counts and hashes
-are green. Per-content inventory: `COVERAGE.md` and `ENEMY_MAPPING.md`.
+Per-content inventory: `COVERAGE.md`, `ENEMY_MAPPING.md` and
+`oracle_ages_blocka_coverage.json`.
 
 

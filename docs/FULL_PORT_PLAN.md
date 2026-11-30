@@ -515,6 +515,13 @@ verification commands pass.
 
 ### Block A — Bulk deterministic import
 
+**Status: complete (2026-11-30).** `blocka --game ages` emits 4,081 upstream
+files (8,670,519 bytes), 105 enemy rows, 4,336 object-stream rows, 211 system
+tables, 995 room effects, 218 enemy / 285 part / 12 item / 5,017 interaction
+animation sets, 2,824 text ids and 125 opcodes / 110 macros. The outputs are
+deterministic; manifests are committed and the raw pack is gitignored. Palette
+6/7 frames use a palette-0 placeholder until Block D applies room palettes.
+
 **Goal:** all source data, sprites, animations, text, scripts and system tables
 are generated in one pass.
 
