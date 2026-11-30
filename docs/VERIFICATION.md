@@ -467,6 +467,62 @@ Run before each milestone commit:
 - **Coverage:** a passing check proves the exercised path, not universal
   parity. Record unsupported paths explicitly in `STATUS.md`/`COVERAGE.md`.
 
+## 8. Permanent post-implementation audit phase
+
+Every milestone block must run this phase before it is closed. It is a
+correctness gate, not a formality.
+
+- [ ] Read the new code line by line against `ooa-godot`,
+  `oracles-decomp`/`top`, `oracles-disasm` and the native DX-HD component
+  contracts.
+- [ ] Re-read the previous block's shared host(s) and confirm the new family
+  does not depend on an accidental older behaviour.
+- [ ] Check actor anchor, body box, collision masks, knockback path, draw
+  layer, animation index, part origin, palette/VRAM assumption and state
+  timers against the source.
+- [ ] Record every defect and its root cause in `docs/AUDIT.md` before the
+  block closes. A deferred defect remains a named debt item with its owner.
+- [ ] Add a directed check for each new family/trap sub-block; do not substitute
+  a full-catalog capture for a targeted assertion.
+- [ ] Confirm the diff has no per-room/per-object exception, debug residue or
+  conversion arithmetic in `InGame/`.
+- [ ] Build with 0 errors, run `blocka` determinism, and update `STATUS.md`,
+  `VERIFICATION.md` and `AUDIT.md` in the same commit.
+
+### 8.1 C.2 verification procedure
+
+```powershell
+dotnet build Oracles-HD.csproj -c Debug
+dotnet build Tools/OracleAssetBuilder/OracleAssetBuilder.csproj -c Debug
+dotnet run --project Tools/OracleAssetBuilder --no-build -- blocka --game ages
+```
+
+The C.2 family wave must appear in the behavior catalog with source-cited
+families, and the part catalog must include the native speeds for the bone,
+wizzrobe projectile, fire, beam and Goponga projectile. The directed live check
+uses a frozen or normal room and reads the `oracle-brain` / `oracle-projectile`
+trace; it must confirm at least one ground charger, one flyer, one shooter, one
+periodic trap and one hostile part. The existing `--equip sword2 --equip
+shield` harness remains the combat input path.
+
+C.2 first-wave families and IDs:
+
+```text
+rope $10, stalfos $31, darknut $48
+keese $32, fireKeese $39, crow $41
+wizzrobe $40
+bladeTrap $0e, giantBladeTrap $2a, beamos $16, spark $13
+thwomp $2f, thwimp $2e, podoboo $29, podobooTower $2d
+shieldBeetle $14/$1c/$5f
+parts $1c, $1f, $20, $29, $31
+```
+
+Dungeon maps must be 15x11 when the source collision map has walkable tiles
+outside the 10x8 viewport; the object coordinates are cell centres, so the
+actor body is centred on `sourceY`, not on the feet. A run that shows an enemy
+on a solid tile is a failure of `AUDIT.md` section 11.1/11.2, not a tuning
+issue.
+
 
 
 

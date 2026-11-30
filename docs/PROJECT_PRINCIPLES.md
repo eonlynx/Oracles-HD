@@ -180,3 +180,50 @@ are the working path; do not add new LA dependencies to Oracle systems.
 
 The current debt list and the go/no-go for `roomGfxChanges`, past and dungeons
 are in `AUDIT.md`.
+
+## Permanent post-implementation audit phase
+
+Every milestone block (C.2, D, E and any later block) must reserve an explicit
+audit phase **before** it is declared closed. This is not optional and is not
+replaced by a successful build or a single live check.
+
+### 1. Audit what was just written
+
+Read the new code line by line against the reference implementations:
+
+1. `ooa-godot` for the imported model and runtime behaviour.
+2. `oracles-decomp` / `top` for the C specification and edge cases.
+3. `oracles-disasm` for the raw source and final arbitration.
+4. `Links-Awakening-DX-HD` for the native component, body, draw and damage
+   contracts the runtime must reuse.
+
+Look specifically for hidden regressions: wrong anchors, collision masks,
+knockback paths, draw layers, animation indices, palette/VRAM assumptions,
+state transitions, timers, spawn conditions and data-table misuse. Do not wait
+for a visible failure.
+
+### 2. Audit what was written before
+
+Re-read the previous block's actor/part hosts and shared systems. A new family
+must not depend on an accidental behaviour of an older family. If the new
+family exposes a flaw in the shared host, fix the host once and update every
+caller.
+
+### 3. Record root causes before closing
+
+Every defect found, its evidence and its root cause go into `docs/AUDIT.md`
+before the block is closed. The audit entry must name the source file and the
+affected runtime contract, not only the symptom. If a defect is deliberately
+deferred, it stays in `AUDIT.md` as a named debt item with the reason and the
+next block that owns it.
+
+### 4. Close only with evidence
+
+A block is closed only after:
+
+- the game and `OracleAssetBuilder` build with 0 errors;
+- `blocka` is deterministic;
+- one directed live check per sub-block confirms the exercised family/trap;
+- `STATUS.md`, `VERIFICATION.md` and `AUDIT.md` are updated in the same commit;
+- the diff contains no per-room/per-object exception, debug residue or
+  conversion arithmetic in `InGame/`.

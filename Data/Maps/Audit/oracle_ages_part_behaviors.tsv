@@ -27,11 +27,11 @@ id	wall_mode	animation_mode	shadow	lifetime	speed	damage	source
 0x19	delete	fixed	0	180	0	2	partData.s
 0x1a	delete	angle	0	180	80	2	partData.s:$1a; enemyArrow.s:@state0
 0x1b	delete	fixed	0	180	0	3	partData.s
-0x1c	delete	fixed	0	180	0	2	partData.s
+0x1c	delete	fixed	0	180	40	2	partData.s:$1c; stalfosBone.s:@state0/@state1
 0x1d	delete	fixed	0	180	0	2	partData.s
 0x1e	delete	fixed	0	180	0	2	partData.s
-0x1f	delete	fixed	0	180	0	3	partData.s
-0x20	delete	fixed	0	180	0	2	partData.s
+0x1f	delete	angle	0	180	40	3	partData.s:$1f; wizzrobeProjectile.s:partCode1f
+0x20	delete	fixed	0	180	1	2	partData.s:$20; fire.s:partCode20
 0x21	return	fixed	0	180	80	2	partData.s:$21; moblinBoomerang.s:@state1
 0x22	delete	fixed	0	180	0	4	partData.s
 0x23	delete	fixed	0	180	0	4	partData.s
@@ -40,7 +40,7 @@ id	wall_mode	animation_mode	shadow	lifetime	speed	damage	source
 0x26	delete	fixed	0	180	0	1	partData.s
 0x27	delete	fixed	0	180	0	4	partData.s
 0x28	delete	fixed	0	180	0	1	partData.s
-0x29	delete	fixed	0	180	0	2	partData.s
+0x29	delete	angle8	0	180	80	2	partData.s:$29; beam.s:partCode29/@table_5737
 0x2a	delete	fixed	0	180	0	2	partData.s
 0x2b	delete	fixed	0	180	0	1	partData.s
 0x2c	delete	fixed	0	180	0	8	partData.s
@@ -48,7 +48,7 @@ id	wall_mode	animation_mode	shadow	lifetime	speed	damage	source
 0x2e	delete	fixed	0	180	0	1	partData.s
 0x2f	delete	fixed	0	180	0	8	partData.s
 0x30	delete	fixed	0	180	0	1	partData.s
-0x31	delete	fixed	0	180	0	2	partData.s
+0x31	delete	angle	0	180	40	2	partData.s:$31; gopongaProjectile.s
 0x32	delete	fixed	0	180	0	1	partData.s
 0x33	delete	fixed	0	180	0	1	partData.s
 0x34	delete	fixed	0	180	0	2	partData.s

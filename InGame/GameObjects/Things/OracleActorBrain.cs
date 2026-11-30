@@ -43,11 +43,18 @@ namespace ProjectZ.InGame.GameObjects.Things
         public int SubId => Behavior.SubId;
         public string Family => Behavior.Family;
         public int Direction { get; private set; }
+        public int Angle { get; private set; }
         public int Frame => _owner.AnimationFrame;
         public int AnimationLength => _owner.AnimationLength;
         public int Z => (int)_owner.EntityPosition.Z;
-        public Vector2 Position => _owner.EntityPosition.Position;
-        public Vector2 LinkPosition => MapManager.ObjLink?.EntityPosition.Position ?? Position;
+        // Brains operate in native Oracle object coordinates: the source
+        // position is the centre of the 16x16 cell. The host's EntityPosition
+        // is the DX-HD feet anchor, eight pixels below that centre.
+        public Vector2 Position => _owner.EntityPosition.Position -
+            new Vector2(0, _owner.FeetOffset);
+        public Vector2 LinkPosition => MapManager.ObjLink == null
+            ? Position
+            : MapManager.ObjLink.EntityPosition.Position - new Vector2(0, 8);
         public bool PlayerInRoom => _owner.PlayerInCurrentRoom();
         public bool LinkWithinDistance(int pixels) =>
             Vector2.DistanceSquared(Position, LinkPosition) <= pixels * pixels;
@@ -57,6 +64,21 @@ namespace ProjectZ.InGame.GameObjects.Things
             Direction = direction & 0x03;
             _owner.SetAnimation(Direction);
         }
+
+        public void SetAngle(int angle)
+        {
+            Angle = angle & 0x1f;
+        }
+
+        public void SetImmovable(bool value) => _owner.SetImmovable(value);
+        public void SetShielded(bool value) => _owner.SetShielded(value);
+        public void SetRepelling(bool value) => _owner.SetRepelling(value);
+        public void SetDamageActive(bool value) => _owner.SetDamageActive(value);
+        public void SetIgnoresZ(bool value) => Body.IgnoresZ = value;
+        public void SetAvoidHoles(bool value) =>
+            Body.AvoidTypes = value
+                ? Values.CollisionTypes.Hole | Values.CollisionTypes.NPCWall
+                : Values.CollisionTypes.None;
 
         public void SetAnimation(int animation) => _owner.SetAnimation(animation);
         public bool ConsumeAnimationWrap() => _owner.ConsumeAnimationWrap();
@@ -77,14 +99,15 @@ namespace ProjectZ.InGame.GameObjects.Things
         public void SetZ(int z) => _owner.EntityPosition.Z = z;
         public void SetCollisionEnabled(bool enabled) => _owner.SetCollisionEnabled(enabled);
         public void SetVisible(bool visible) => _owner.SetVisible(visible);
-        public void SetPosition(Vector2 position) => _owner.EntityPosition.Set(position);
+        public void SetPosition(Vector2 position) =>
+            _owner.EntityPosition.Set(position + new Vector2(0, _owner.FeetOffset));
 
         public void SpawnEnemy(int id, int subId, Vector2 position)
         {
             if (!OracleCombatCatalog.TryGetEnemy(id, subId, out var info))
                 return;
             _owner.Map.Objects.SpawnObject(new ObjOracleEnemy(_owner.Map,
-                (int)position.X - 8, (int)position.Y - 16, id, subId,
+                (int)position.X, (int)position.Y, id, subId,
                 Math.Max(1, info.Health), Math.Max(1, info.Damage),
                 info.RadiusY, info.RadiusX, 0, 0, 0, 0, 0, 0));
         }
@@ -123,24 +146,41 @@ namespace ProjectZ.InGame.GameObjects.Things
     /// </summary>
     internal static class OracleEnemyBrainRegistry
     {
-        private static readonly Dictionary<(string Game, int Id), Func<IOracleActorBrain>> Factories = new();
+        private static readonly Dictionary<(string Game, string Family), Func<IOracleActorBrain>> Factories = new();
 
         static OracleEnemyBrainRegistry()
         {
-            Register("ages", 0x09, () => new OracleOctorokBrain());
-            Register("ages", 0x0a, () => new OracleBoomerangMoblinBrain());
-            Register("ages", 0x0b, () => new OracleLeeverBrain());
-            Register("ages", 0x0c, () => new OracleArrowMoblinBrain());
-            Register("ages", 0x30, () => new OracleTektiteBrain());
-            Register("ages", 0x34, () => new OracleZolBrain());
-            Register("ages", 0x3e, () => new OraclePeahatBrain());
+            Register("ages", "octorok", () => new OracleOctorokBrain());
+            Register("ages", "boomerangMoblin", () => new OracleBoomerangMoblinBrain());
+            Register("ages", "leever", () => new OracleLeeverBrain());
+            Register("ages", "arrowMoblin", () => new OracleArrowMoblinBrain());
+            Register("ages", "tektite", () => new OracleTektiteBrain());
+            Register("ages", "zol", () => new OracleZolBrain());
+            Register("ages", "peahat", () => new OraclePeahatBrain());
+
+            Register("ages", "rope", () => new OracleRopeBrain());
+            Register("ages", "stalfos", () => new OracleStalfosBrain());
+            Register("ages", "darknut", () => new OracleDarknutBrain());
+            Register("ages", "keese", () => new OracleKeeseBrain());
+            Register("ages", "fireKeese", () => new OracleFireKeeseBrain());
+            Register("ages", "crow", () => new OracleCrowBrain());
+            Register("ages", "wizzrobe", () => new OracleWizzrobeBrain());
+            Register("ages", "bladeTrap", () => new OracleBladeTrapBrain());
+            Register("ages", "giantBladeTrap", () => new OracleGiantBladeTrapBrain());
+            Register("ages", "beamos", () => new OracleBeamosBrain());
+            Register("ages", "spark", () => new OracleSparkBrain());
+            Register("ages", "thwomp", () => new OracleThwompBrain());
+            Register("ages", "thwimp", () => new OracleThwimpBrain());
+            Register("ages", "podoboo", () => new OraclePodobooBrain());
+            Register("ages", "podobooTower", () => new OraclePodobooTowerBrain());
+            Register("ages", "shieldBeetle", () => new OracleShieldBeetleBrain());
         }
 
-        public static void Register(string game, int id, Func<IOracleActorBrain> factory) =>
-            Factories[(game, id)] = factory;
+        public static void Register(string game, string family, Func<IOracleActorBrain> factory) =>
+            Factories[(game, family)] = factory;
 
-        public static IOracleActorBrain Create(string game, int id) =>
-            Factories.TryGetValue((game, id), out var factory)
+        public static IOracleActorBrain Create(string game, string family) =>
+            Factories.TryGetValue((game, family), out var factory)
                 ? factory()
                 : new OracleWanderBrain();
     }

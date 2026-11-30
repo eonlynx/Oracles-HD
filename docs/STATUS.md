@@ -77,10 +77,10 @@ Remaining boundary: NPC dialogue/script dispatch is Block D.
 The generic combat vertical slice is in place for the Ages surface fauna:
 
 - `IOracleActorBrain` + `OracleActor` facade + `OracleEnemyBrainRegistry`
-  keyed by `(game, enemyId)`. `ObjOracleEnemy` owns only components and
-  presentation; it contains no species switches. Registered brains: Octorok
-  `$09`, boomerang Moblin `$0a`, Leever `$0b`, arrow Moblin `$0c`, Tektite
-  `$30`, Zol `$34`, Peahat `$3e`; unknown rows use the explicit
+  keyed by `(game, family)`. `ObjOracleEnemy` owns only components and
+  presentation; it contains no species switches. Registered C.1 families:
+  Octorok `$09`, boomerang Moblin `$0a`, Leever `$0b`, arrow Moblin `$0c`,
+  Tektite `$30`, Zol `$34`, Peahat `$3e`; unknown rows use the explicit
   `OracleWanderBrain` fallback.
 - Native `OracleNativeRandom` (bank0 16-bit LFSR, seeds `$37/$0d`) and the
   source `generateRandomBuffer`/`0x40`-attempt placement path. Random enemies
@@ -101,8 +101,30 @@ The generic combat vertical slice is in place for the Ages surface fauna:
 Known deferred issue: a few static interaction/tile sprites (for example an
 overworld rock and a trigger) show a small mismatched patch/flicker. This is
 not enemy/combat logic; it is suspected OAM/tile composition and is recorded
-for the later presentation pass. Block C.2 (the remaining catalog) is not
-started.
+for the later presentation pass.
+
+### Block C Hito C.2 first wave (2026-11-30)
+
+The first C.2 wave is implemented on the family registry:
+
+- Ground chargers: Rope `$10`, Stalfos `$31`, Darknut `$48`.
+- Flyers: Keese `$32`, Fire Keese `$39`, Crow `$41`.
+- Shooter: Wizzrobe `$40` (green/red/blue subids).
+- Traps: Blade Trap `$0e`, Giant Blade Trap `$2a`, Beamos `$16`, Spark `$13`,
+  Thwomp `$2f`, Thwimp `$2e`, Podoboo `$29`, Podoboo Tower `$2d`.
+- Directional shield family: Spiked Beetle `$14`, Iron Mask `$1c`,
+  Hardhat Beetle `$5f`.
+- Hostile parts: Stalfos bone `$1c`, Wizzrobe projectile `$1f`, Fire `$20`,
+  Beamos beam `$29`, Goponga projectile `$31`; beam uses eight-angle
+  animation, the rest use the native wall contract.
+
+The structural audit (`AUDIT.md` section 11) corrected the Oracle cell-centre
+anchor, the 15x11 dungeon room build, single-room random placement and the
+subid-0 animation fallback. Build is 0 errors and `blocka` is deterministic;
+the single directed live check is pending after the anchor correction.
+
+Bosses/minibosses are not part of this first wave. They remain the next C.2
+sub-block, after the family/trap gate.
 
 ## 1. Engine and platform
 

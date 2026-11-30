@@ -51,7 +51,12 @@ namespace ProjectZ.InGame.GameObjects.Things
             _lifetime = Math.Max(1, behavior.Lifetime) * 1000f / 60f;
             _life = _lifetime;
             _wallMode = behavior.WallMode;
-            var animation = behavior.AnimationMode == "angle" ? _angle >> 3 : 0;
+            var animation = behavior.AnimationMode switch
+            {
+                "angle" => _angle >> 3,
+                "angle8" => (_angle & 0x0f) / 2,
+                _ => 0,
+            };
 
             OracleScriptRuntime.Trace(
                 $"oracle-projectile part ${partId:x2} anim {animation} at {posX:0},{posY:0} angle {_angle}");

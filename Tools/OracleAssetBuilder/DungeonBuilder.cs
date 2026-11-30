@@ -72,10 +72,12 @@ public sealed class DungeonBuilder
                     items += roomData.Items.Count;
 
                     var objects = new List<MapObjectPlacement>();
+                    var largeRoom = content.IsLargeDungeonRoom(room, options);
                     roomObjects.AddSpriteObjects(objects, roomData, plan, 0, 0);
                     AddDungeonWarps(objects, dungeons, dungeon, layout, row, col, room);
-                    AddRoomAtmosphere(objects, content, options, dungeons, dungeon, room);
-                    var result = roomBuilder.Build(dungeon.Group, room, false, null, options,
+                    AddRoomAtmosphere(objects, content, options, dungeons, dungeon, room,
+                        largeRoom);
+                    var result = roomBuilder.Build(dungeon.Group, room, largeRoom, null, options,
                         objects,
                         mapLayout => roomObjects.AddWarpObjects(
                             dungeon.Group, room, mapLayout, options, issues),
@@ -95,7 +97,7 @@ public sealed class DungeonBuilder
     /// </summary>
     private static void AddRoomAtmosphere(List<MapObjectPlacement> objects,
         OracleContent content, OracleOptions options, OracleDungeons dungeons,
-        DungeonInfo dungeon, int room)
+        DungeonInfo dungeon, int room, bool largeRoom)
     {
         var properties = dungeons.RoomProperties(dungeon.Group, room);
         if ((properties & 0x80) == 0)
@@ -112,7 +114,7 @@ public sealed class DungeonBuilder
         var tilesetId = content.GetRoomTileset(room, options);
         var info = content.GetTileset(tilesetId);
         var layout = content.GetRoomLayout(
-            content.GetLayoutGroup(room, info, options), room, largeRoom: false);
+            content.GetLayoutGroup(room, info, options), room, largeRoom);
         // A light source must correspond to an actual lit tile. Unlit torches
         // ($08) are intentionally left dark; the native lightable-torch pass
         // changes them to $09 before a light is justified.

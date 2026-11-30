@@ -26,6 +26,12 @@ namespace ProjectZ.InGame.Map
             if (_sets != null && _sets.TryGetValue((id, subid), out sets!) &&
                 sets.Length > 0)
                 return true;
+            // Many native subids share the base animation table. The combat
+            // catalog already falls back to subid 0; presentation must use the
+            // same rule or a valid trap/enemy is silently deleted.
+            if (subid != 0 && _sets != null &&
+                _sets.TryGetValue((id, 0), out sets!) && sets.Length > 0)
+                return true;
             sets = Array.Empty<AnimationSet>();
             return false;
         }

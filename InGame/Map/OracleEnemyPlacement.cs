@@ -51,8 +51,12 @@ namespace ProjectZ.InGame.Map
             var roomHeight = Math.Max(1, info.RoomHeight);
             var roomX = room & 0x0f;
             var roomY = room >> 4;
-            var originX = roomX * roomWidth * Values.TileSize;
-            var originY = roomY * roomHeight * Values.TileSize;
+            // Stitched maps place each room at its grid origin. Single-room
+            // dungeon/interior maps already start at world 0; applying the
+            // room-grid origin there pushes every candidate outside the map.
+            var stitched = map.MapWidth > roomWidth || map.MapHeight > roomHeight;
+            var originX = stitched ? roomX * roomWidth * Values.TileSize : 0;
+            var originY = stitched ? roomY * roomHeight * Values.TileSize : 0;
             var attempts = 0x40;
 
             while (attempts-- > 0)
@@ -110,9 +114,10 @@ namespace ProjectZ.InGame.Map
             // Native random placement only tests the candidate tile. Our map
             // also has collision objects (trees, rocks, NPC walls) that are not
             // in the tile byte, so test the enemy's full body footprint too.
-            var feetY = worldY + 8;
+            // Oracle object positions are cell centres; the body is centred on
+            // that point (ooa-godot EnemyCharacter.CollisionBounds).
             var bodyBox = new RectangleF(worldX - bodyRadiusX,
-                feetY - bodyRadiusY * 2, bodyRadiusX * 2, bodyRadiusY * 2);
+                worldY - bodyRadiusY, bodyRadiusX * 2, bodyRadiusY * 2);
             if (map.IsSolid(bodyBox))
                 return false;
             if ((flags & 0x04) != 0)

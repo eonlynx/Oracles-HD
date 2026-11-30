@@ -450,7 +450,9 @@ public sealed class OracleContent
     public RoomLayout GetRoomLayout(int layoutGroup, int room, bool largeRoom)
     {
         var small = Path.Combine(Repo.RoomsDir, "small", $"room{layoutGroup:x2}{room:x2}.bin");
-        if (File.Exists(small))
+        var large = Path.Combine(Repo.RoomsDir, "large", $"room{layoutGroup:x2}{room:x2}.bin");
+
+        if (!largeRoom && File.Exists(small))
         {
             var data = File.ReadAllBytes(small);
             if (data.Length != 80)
@@ -458,7 +460,6 @@ public sealed class OracleContent
             return new RoomLayout(10, 8, data, small);
         }
 
-        var large = Path.Combine(Repo.RoomsDir, "large", $"room{layoutGroup:x2}{room:x2}.bin");
         if (!File.Exists(large))
             throw new FileNotFoundException($"Room layout not found: {small} (or large/{Path.GetFileName(small)}).");
 
@@ -466,6 +467,10 @@ public sealed class OracleContent
         if (stored.Length != 176)
             throw new InvalidDataException($"{large}: expected 176 bytes, found {stored.Length}.");
 
+        // Groups 4/5 always store the 11x16 layout buffer. Most dungeon
+        // rooms only use the inner 10x8 playable area; native large rooms use
+        // 15x11. The caller decides which one applies (DungeonBuilder probes
+        // the walkable extra area).
         var width = largeRoom ? 15 : 10;
         var height = largeRoom ? 11 : 8;
         var tiles = new byte[width * height];
@@ -474,6 +479,37 @@ public sealed class OracleContent
                 tiles[y * width + x] = stored[y * 16 + x];
 
         return new RoomLayout(width, height, tiles, large);
+    }
+
+    /// <summary>
+    /// Native dungeon rooms use the 15x11 layout buffer. A normal room only
+    /// exposes the inner 10x8 playable area; a large room has walkable tiles
+    /// in the extra columns/rows. Probe the source collision data instead of
+    /// guessing from the room id or object positions.
+    /// </summary>
+    public bool IsLargeDungeonRoom(int room, OracleOptions options)
+    {
+        var tilesetId = GetRoomTileset(room, options);
+        var info = GetTileset(tilesetId);
+        var layout = GetRoomLayout(GetLayoutGroup(room, info, options), room,
+            largeRoom: true);
+        var collisions = GetCollisions(info.Layout);
+        var collisionMode = info.CollisionModeAndDungeon >> 4;
+        for (var y = 0; y < 11; y++)
+            for (var x = 0; x < 15; x++)
+            {
+                if (x < 10 && y < 8)
+                    continue;
+                var metatile = layout.Tiles[y * 15 + x];
+                var terrain = GetTerrain(collisionMode, metatile);
+                var collisionByte = collisions[metatile];
+                var solid = terrain is 1 or 2 or 3 or 5
+                    ? (byte)0xff
+                    : collisionByte < 0x10 ? collisionByte : (byte)0;
+                if (solid == 0)
+                    return true;
+            }
+        return false;
     }
 
     /// <summary>

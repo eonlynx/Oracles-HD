@@ -38,6 +38,21 @@ public static class CombatCatalogs
                 Path.Combine(repo.Root, "object_code/common/enemies/tektite.s"),
                 Path.Combine(repo.Root, "object_code/common/enemies/peahat.s"),
                 Path.Combine(repo.Root, "object_code/common/enemies/zol.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/rope.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/stalfos.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/swordEnemies.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/keese.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/fireKeese.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/crows.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/wizzrobe.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/bladeAndFlameTrap.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/giantBladeTrap.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/beamos.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/spark.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/thwomp.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/thwimp.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/podoboo.s"),
+                Path.Combine(repo.Root, "object_code/common/enemies/podobooTower.s"),
             });
 
         var dropPath = Path.Combine(directory, $"oracle_{repo.Game}_drop_tables.tsv");
@@ -118,6 +133,64 @@ public static class CombatCatalogs
                         0xff, 0xff, 0xff, 0x00, 0x00, 0x01, 0x03, 0x07,
                     },
                     "peahat.s:state8/9/A/B/@speedVals/@animFrequencies"),
+                0x10 => ("rope", stat.SubId == 1 ? 0x0f : 0x14, 0x1f,
+                    new[] { 0x32, 0x0a, 0x40, -0x300, 0x20, 0x38, 0x1f, 0x20 },
+                    "rope.s:subid00/subid01/subid02/subid03 @state8/@state9/@stateA/@stateB"),
+                0x31 => ("stalfos", 0x14, 0x1f,
+                    new[]
+                    {
+                        0x20, 0x0f, -0x200, 0x20, -0x240, 0x20, 0x1c,
+                        0x1c, 0x07, 0x2c, 0x1e,
+                    },
+                    "stalfos.s:state08/state09/state0a-0f/state10; @counter1"),
+                0x48 => ("darknut", 0x14, 0x3f,
+                    new[] { 0x1e, 0x28, 0x50, 0x60, 0x14, 0x10, 0x0c },
+                    "swordEnemies.s:enemyCode48/swordDarknut_state8/9/A/@counter2Vals"),
+                0x32 => ("keese", 0x1e, 0x7f,
+                    new[] { 0x20, 0x7f, 0xc0, 0x3f, 0x0f, 0x31, 0x28, 12, 12, 0x68 },
+                    "keese.s:subid00_state8/9/A; subid01_state8/9"),
+                0x39 => ("fireKeese", 0x14, 0x7f,
+                    new[] { 0x1c, 0x1e, 0x01, 0x20, 0x0f, 0x03, 0x20 },
+                    "fireKeese.s:state_uninitialized/state8/9/A; PART_FIRE"),
+                0x41 => ("crow", 0x32, 0x3f,
+                    new[] { 0x18, 0x30, 25, 0x32, 90, 60, 240, 0x04 },
+                    "crows.s:crow_subid0_state8/9/A; crow_subid1_state8"),
+                0x40 => ("wizzrobe", 0x28, 0x7f,
+                    new[] { 0x50, 75, 72, 52, 75, 180, 60, 0x1f, 32, 0x20, 0x5f },
+                    "wizzrobe.s:subid0/subid1/subid2 state tables; PART_WIZZROBE_PROJECTILE"),
+                0x0e => ("bladeTrap", 0x1e, 0x3f,
+                    new[] { 0x0e, 0x1e, 0x3c, 0x50, 0x10, 0x18, 40, 0x20 },
+                    "bladeAndFlameTrap.s:bladeTrap_subid00-05"),
+                0x2a => ("giantBladeTrap", 0x14, 0x3f,
+                    new[] { 0x10, 90, 0x08, 0x14 },
+                    "giantBladeTrap.s:subid00-03"),
+                0x16 => ("beamos", 0, 0x1f,
+                    new[] { 5, 40, 20, 0x29 },
+                    "beamos.s:@updateAngle/@checkFireBeam/@state9; PART_BEAM"),
+                0x13 => ("spark", 0x28, 0x1f,
+                    new[] { 0x28, 0x08 },
+                    "spark.s:state_uninitialized/state8/state9/stateA"),
+                0x2f => ("thwomp", 0, 0x1f,
+                    new[] { 0x14, 0x29, 2, 16, 60, 1, 32 },
+                    "thwomp.s:thwomp_state8/9/A/B"),
+                0x2e => ("thwimp", 0, 0x1f,
+                    new[] { 0x0a, 0x15, 3, 12, 45, 1, 24 },
+                    "thwimp.s:@state8/9/A/B/C"),
+                0x29 => ("podoboo", 0, 0x1f,
+                    new[] { 0x30, -0x440, 0x1c, 0x10, 0x50 },
+                    "podoboo.s:podoboo_state8/9/A/B; podoboo_beginMovingUp"),
+                0x2d => ("podobooTower", 0, 0x1f,
+                    new[] { 60, 150, 180, 180, 0x31, 150 },
+                    "podobooTower.s:@state8-@stateD; PART_GOPONGA_PROJECTILE"),
+                0x14 => ("shieldBeetle", 0x14, 0x3f,
+                    new[] { 0x14, 0x28, 0x20, 0x28 },
+                    "spikedBeetle.s; enemyData.s collision mode; swordEnemy shield contract"),
+                0x1c => ("shieldBeetle", 0x14, 0x3f,
+                    new[] { 0x14, 0x28, 0x20, 0x28 },
+                    "ironMask.s; enemyData.s collision mode; swordEnemy shield contract"),
+                0x5f => ("shieldBeetle", 0x14, 0x3f,
+                    new[] { 0x14, 0x28, 0x20, 0x28 },
+                    "hardhatBeetle.s; enemyData.s collision mode; swordEnemy shield contract"),
                 _ => ("wander", 0x14, 0, Array.Empty<int>(),
                     "fallback brain; species port pending"),
             };
@@ -389,6 +462,39 @@ public static class CombatCatalogs
                     wallMode = "return";
                     speed = 0x50;
                     source = "partData.s:$21; moblinBoomerang.s:@state1";
+                    break;
+                case 0x1c:
+                    // stalfosBone.s: the bone is a normal moving part and
+                    // deletes on tile collision.
+                    speed = 0x28;
+                    source = "partData.s:$1c; stalfosBone.s:@state0/@state1";
+                    break;
+                case 0x1f:
+                    // wizzrobeProjectile.s: normal moving part, deletes on
+                    // tile collision or screen boundary.
+                    animationMode = "angle";
+                    speed = 0x28;
+                    source = "partData.s:$1f; wizzrobeProjectile.s:partCode1f";
+                    break;
+                case 0x20:
+                    // fire.s: stationary fire left by a fire keese.
+                    speed = 1;
+                    lifetime = 180;
+                    source = "partData.s:$20; fire.s:partCode20";
+                    break;
+                case 0x29:
+                    // beam.s: the beam uses its eight angle animations and
+                    // moves at $50 scaled speed.
+                    animationMode = "angle8";
+                    speed = 0x50;
+                    source = "partData.s:$29; beam.s:partCode29/@table_5737";
+                    break;
+                case 0x31:
+                    // Goponga projectile: normal moving part, deletes on tile
+                    // collision.
+                    animationMode = "angle";
+                    speed = 0x28;
+                    source = "partData.s:$31; gopongaProjectile.s";
                     break;
             }
             builder.Append($"0x{part.Id:x2}\t{wallMode}\t{animationMode}\t{shadow}\t")

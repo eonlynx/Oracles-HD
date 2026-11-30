@@ -36,12 +36,72 @@
     {
       "path": "object_code/common/enemies/zol.s",
       "sha256": "5ad5c26b581dfffbdb15f77c85f74816a4207867186e123469d6dcbb422e3587"
+    },
+    {
+      "path": "object_code/common/enemies/rope.s",
+      "sha256": "7effd56dbff9b0fd119205eb070ad8c58f178a7d5d391134f36e0c2a674dcb0f"
+    },
+    {
+      "path": "object_code/common/enemies/stalfos.s",
+      "sha256": "bfa06d02bc2dd0f0de95921d14c12f8d7d59381076aa52caddbcf106cfa08883"
+    },
+    {
+      "path": "object_code/common/enemies/swordEnemies.s",
+      "sha256": "23bde38d5cb8ece6b3d5c04aa139bf462d39fff39cdd04e9b6fc1d09d84dc5cc"
+    },
+    {
+      "path": "object_code/common/enemies/keese.s",
+      "sha256": "169cd3b4150ace8e9ac2c4f83ad068c54cee765c6f1e065540bd9ea46442dc80"
+    },
+    {
+      "path": "object_code/common/enemies/fireKeese.s",
+      "sha256": "71298bcb00d73cc5eab6202ec5e6a560e712b36c26bca33324b5b8a88b648836"
+    },
+    {
+      "path": "object_code/common/enemies/crows.s",
+      "sha256": "3407c31b29b8f5f1a04d9f486b2b6a9bf693d4520ec41c60c4794092414081c5"
+    },
+    {
+      "path": "object_code/common/enemies/wizzrobe.s",
+      "sha256": "415c82121431d9a8dad375f22570f41622f5be6c6103dd5c2393e95277d1f044"
+    },
+    {
+      "path": "object_code/common/enemies/bladeAndFlameTrap.s",
+      "sha256": "819d8b5fb3b83679afc9bfba60257210658dcae9556bf958b5889402dfc329a7"
+    },
+    {
+      "path": "object_code/common/enemies/giantBladeTrap.s",
+      "sha256": "837e56c0b0b0005f8f512993f6d924b9519e332fb79522b355cb4b3e0ca9bf03"
+    },
+    {
+      "path": "object_code/common/enemies/beamos.s",
+      "sha256": "16e2ce0b94dd668dccfb7374477b9b455775ee402022b9ea02913a804d704fc8"
+    },
+    {
+      "path": "object_code/common/enemies/spark.s",
+      "sha256": "94847c84bf13259121aa8cb96a67a628dc81ccc03b2845c3f88bf6aa7fa1ba4c"
+    },
+    {
+      "path": "object_code/common/enemies/thwomp.s",
+      "sha256": "1dc7634987cf3185c9c25c712e28c1611d1ed558fb4407990ff38b25e979c539"
+    },
+    {
+      "path": "object_code/common/enemies/thwimp.s",
+      "sha256": "b5df24c34679b04321157349e4e06dd09b499fbd01a6083b056871c41fd482ed"
+    },
+    {
+      "path": "object_code/common/enemies/podoboo.s",
+      "sha256": "993f8889b59f11ff237a988161f29a375257997083801fd5b2bfa6508e5a8198"
+    },
+    {
+      "path": "object_code/common/enemies/podobooTower.s",
+      "sha256": "0f34a18500c9927734ba4d55fe5e454498668b17eb7eedd55c7fb72e43c1972d"
     }
   ],
   "outputs": [
     {
       "path": "Data/Maps/Audit/oracle_ages_enemy_behaviors.tsv",
-      "sha256": "f1ae93e47c0566d59c664006045c130d4e3b59f11f4305068da9ed87c39fcf62"
+      "sha256": "b7629b057b905e9a72110151d0df4182b8433ce22f8bc8c03dc7f12b657edc30"
     }
   ]
 }

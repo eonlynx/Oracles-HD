@@ -683,3 +683,80 @@ worked around with object-id exceptions.
 - One live check must confirm the three reported failures: enemy-enemy
   collision, knockback against a solid tile, and projectile depth against an
   enemy. No further species ports start before that check is green.
+
+## 11. Block C.2 family/trap audit (2026-11-30)
+
+The first C.2 wave added the family registry and the dungeon families/traps
+listed in `STATUS.md`. The audit against `ooa-godot` (`EnemyCharacter`,
+`RoomEntityManager.Placement`), `oracles-disasm` and the DX-HD component
+contracts found the following structural defects before any further family
+work.
+
+### 11.1 Oracle object position is the cell centre, not the feet
+
+`ooa-godot` `EnemyCharacter.InitializeEnemy` assigns the source position
+directly and `CollisionBounds` is `Position +/- (radiusX, radiusY)`; the OAM
+offset for a 16x16 frame is `(-8,-8)`. Therefore the source position is the
+centre of the 16x16 cell. The C.1 host converted it as if it were a top-left
+cell and anchored `EntityPosition` at `posX + 8, posY + 16`; this shifted every
+actor right/down by half a tile and made the body bottom-heavy. The symptom is
+exactly the reported one: enemies standing on walls/black borders and
+projectiles/knockback apparently crossing collision.
+
+Correction: the host keeps the DX-HD feet anchor for draw/sort/shadow, but the
+feet are the bottom of the composed frame (`sourceY + first.Offset.Y +
+frameHeight`) and the body/damage/hittable/pushable boxes are centred on
+`sourceY` (`-feetOffset - radiusY .. -feetOffset + radiusY` relative to the
+feet). The brain facade exposes the source centre (`Position`) and
+`SetPosition` converts back to the feet anchor, so all brain constants remain
+in native Oracle space. Deriving the offset from the frame height also keeps
+32x32 boss frames correct.
+
+### 11.2 Dungeon rooms are 15x11, not 10x8
+
+Groups 4/5 use the large-layout loader and the large-room camera in
+`bank0.s`/`bank1.s`. Generating them as 10x8 truncated the bottom/right of the
+room; objects at the source coordinates (for example Blade Traps at `y=152`)
+were then rendered in the black border outside the map. `DungeonBuilder` now
+probes the source collision map: if the extra columns/rows contain walkable
+tiles the room is built as 15x11, otherwise as 10x8. Single-room maps use world
+origin 0; only stitched maps use the room-grid origin. This is the same rule
+that decides the camera clamp in the native engine.
+
+### 11.3 Random placement used the stitched-room origin on single-room maps
+
+`OracleEnemyPlacement` multiplied the room index by the room size even for a
+standalone dungeon map, pushing every candidate outside the map. It now uses
+the grid origin only when `MapWidth/MapHeight` are larger than one room.
+
+### 11.4 Subid animation fallback
+
+`enemyAnimations.s` commonly stores one animation table at subid 0 and reuses
+it for all subids. `OracleEnemyAnimationCatalog` required an exact subid match,
+so valid subid 1 traps (Blade Trap `$0e:$01`, Darknut `$48:$01`, etc.) were
+silently deleted at construction. The catalog now falls back to subid 0, the
+same rule already used by `OracleCombatCatalog`.
+
+### 11.5 Trap/part contracts
+
+- Immovable traps (`Blade Trap`, `Giant Blade Trap`, `Beamos`, `Spark`) now
+  expose generic `Immovable`/`Repelling` actor capabilities; the host does not
+  contain species checks.
+- Directional shields (Darknut, Spiked Beetle, Iron Mask, Hardhat Beetle) use a
+  generic `Shielded` flag and a front-arc check against the host facing.
+- `part_behaviors.tsv` now carries the native speeds for Stalfos bone `$1c`,
+  Wizzrobe projectile `$1f`, Fire `$20`, Beamos beam `$29` and Goponga
+  projectile `$31`; the beam uses the eight-angle animation table.
+
+### 11.6 Deferred
+
+The static interaction/tile flicker from section 10.3 is still deferred. It is
+not part of the C.2 enemy/trap scope and must not be patched per object id.
+
+### 11.7 Acceptance
+
+The first C.2 wave is accepted only after a single directed check confirms:
+Rope charge, a flying Keese, a Wizzrobe shot, a Blade Trap trigger, a Beamos
+beam and a Thwomp drop, with no enemy standing on a solid tile. The live check
+is intentionally limited to one session; the structural audit above is the
+gate for adding the remaining families.

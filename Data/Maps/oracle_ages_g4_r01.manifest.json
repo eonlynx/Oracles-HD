@@ -164,7 +164,7 @@
     },
     {
       "path": "Previews/oracle_ages_g4_r01.png",
-      "sha256": "e253692c6c4970fcac4a8f098426328928957ee2d48067f138df2dd8899fd435"
+      "sha256": "ee68aaee9e2fdb01812ae8a061627a7e219974e2ed41825a590f131f4bd23739"
     },
     {
       "path": "Scripts/oracle_ages_script_bindings.tsv",
@@ -176,7 +176,7 @@
     },
     {
       "path": "Tilesets/oracle_ages_t34.png",
-      "sha256": "b615d84ed79a69af347fa8c94af4de929e78b65709d49c1393b52075e1701f05"
+      "sha256": "8f655d1bdf3a67ce9d7fd0546ddfb0cd3d79225934a8f8329dcd42e4a5012cc7"
     },
     {
       "path": "Visibility/oracle_ages_visibility.tsv",
@@ -184,7 +184,7 @@
     },
     {
       "path": "oracle_ages_g4_r01.map",
-      "sha256": "690c0445ab205318a2848a35f848bd793d168d11656521ea8d7ad8abb76a4267"
+      "sha256": "4644be66a9e00ed0b656914def8fb8d4b7370900ddb7f75a7287695ce1e88018"
     }
   ]
 }

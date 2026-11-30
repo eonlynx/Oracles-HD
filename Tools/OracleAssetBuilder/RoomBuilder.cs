@@ -131,9 +131,9 @@ public sealed class RoomBuilder
             4 or 5 => "dungeon",
             _ => "room",
         };
-        // Match DX-HD: follow by default in every map, including houses. A
-        // future puzzle can set Map.CameraTarget explicitly.
-        var camera = "follow";
+        // DX-HD keeps a normal dungeon room on a fixed 10x8 camera and only
+        // scrolls native 15x11 large rooms. Overworld/interiors keep follow.
+        var camera = group is 4 or 5 && !largeRoom ? "fixed" : "follow";
         var mapInfo = OracleMapInfo.SingleRoom(_content.Repo.Game, group, room,
             width, height, kind, camera, _content.GetRoomEntryEffects(group),
             floor, dungeon);

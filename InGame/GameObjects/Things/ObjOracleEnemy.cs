@@ -36,6 +36,7 @@ namespace ProjectZ.InGame.GameObjects.Things
         private readonly int _spawnFlags;
         private readonly int _bodyRadiusX;
         private readonly int _bodyRadiusY;
+        private readonly int _feetOffset;
         private readonly bool _random;
         private readonly OracleEnemyBehavior _behavior;
         private readonly OracleActor _actor;
@@ -49,6 +50,10 @@ namespace ProjectZ.InGame.GameObjects.Things
         private int _lastLives;
         private bool _animationWrapped;
         private bool _collisionEnabled = true;
+        private bool _damageEnabled = true;
+        private bool _immovable;
+        private bool _shielded;
+        private bool _repelling;
 
         public ObjOracleEnemy(Map.Map map, int posX, int posY, int id, int subId,
             int health, int damage, int radiusY, int radiusX, int random,
@@ -106,19 +111,24 @@ namespace ProjectZ.InGame.GameObjects.Things
             _loopStart = _loopByAnimation[0];
 
             var first = _animations[0];
-            // DX-HD enemies anchor EntityPosition at the feet and draw the OAM
-            // canvas above it. Oracle's 16x16 source cell therefore ends at
-            // posY+16; the centre-based atlas offset is shifted up by half a
-            // tile to keep the imported sprite over that foot anchor.
-            EntityPosition = new CPosition(posX + 8, posY + 16, 0);
+            // Oracle object positions are the centre of the 16x16 cell
+            // (ooa-godot EnemyCharacter.CollisionBounds is Position +/- radius;
+            // the OAM offset is -8,-8 for a 16x16 frame). DX-HD still wants a
+            // feet anchor for its draw/sort/shadow pipeline. Derive that
+            // anchor from the composed frame bottom so 16x16 actors and larger
+            // boss frames share the same conversion.
+            _feetOffset = Math.Max(1, (int)first.Offset.Y +
+                _frames[0].SourceRectangle.Height);
+            EntityPosition = new CPosition(posX, posY + _feetOffset, 0);
             _sprite = new CSprite(_frames[0], EntityPosition,
-                first.Offset - new Vector2(0, 8));
+                first.Offset - new Vector2(0, _feetOffset));
 
             var bodyRadiusY = Math.Max(2, radiusY);
             var bodyRadiusX = Math.Max(2, radiusX);
             _bodyRadiusY = bodyRadiusY;
             _bodyRadiusX = bodyRadiusX;
-            _body = new BodyComponent(EntityPosition, -bodyRadiusX, -bodyRadiusY * 2,
+            var bodyY = -_feetOffset - bodyRadiusY;
+            _body = new BodyComponent(EntityPosition, -bodyRadiusX, bodyY,
                 bodyRadiusX * 2, bodyRadiusY * 2, 8)
             {
                 MoveCollision = OnBodyCollision,
@@ -133,12 +143,13 @@ namespace ProjectZ.InGame.GameObjects.Things
                 Drag = 0.85f,
             };
 
-            var drawOffset = first.Offset - new Vector2(0, 8);
+            var drawOffset = first.Offset - new Vector2(0, _feetOffset);
             var minX = Math.Min((int)drawOffset.X, -bodyRadiusX);
-            var minY = Math.Min((int)drawOffset.Y, -bodyRadiusY * 2 - 3);
+            var minY = Math.Min((int)drawOffset.Y, bodyY - 1);
             var maxX = Math.Max((int)drawOffset.X + _frames[0].SourceRectangle.Width,
                 bodyRadiusX);
-            var maxY = Math.Max((int)drawOffset.Y + _frames[0].SourceRectangle.Height, 1);
+            var maxY = Math.Max((int)drawOffset.Y + _frames[0].SourceRectangle.Height,
+                -_feetOffset + bodyRadiusY + 1);
             EntitySize = new Rectangle(minX, minY, maxX - minX, maxY - minY);
 
             var idle = new AiState(UpdateBrain) { Init = InitBrain };
@@ -159,12 +170,12 @@ namespace ProjectZ.InGame.GameObjects.Things
             _damageState.OnDeath = OnDeath;
             _lastLives = _damageState.CurrentLives;
 
-            var damageBox = new CBox(EntityPosition, -bodyRadiusX, -bodyRadiusY * 2,
+            var damageBox = new CBox(EntityPosition, -bodyRadiusX, bodyY,
                 0, bodyRadiusX * 2, bodyRadiusY * 2, 4);
             var hittableBox = new CBox(EntityPosition, -bodyRadiusX - 1,
-                -bodyRadiusY * 2 - 3, 0, bodyRadiusX * 2 + 2,
-                bodyRadiusY * 2 + 3, 8);
-            var pushableBox = new CBox(EntityPosition, -bodyRadiusX, -bodyRadiusY * 2,
+                bodyY - 1, 0, bodyRadiusX * 2 + 2,
+                bodyRadiusY * 2 + 2, 8);
+            var pushableBox = new CBox(EntityPosition, -bodyRadiusX, bodyY,
                 0, bodyRadiusX * 2, bodyRadiusY * 2, 4);
 
             _damageField = new DamageFieldComponent(damageBox, HitType.Enemy,
@@ -187,11 +198,13 @@ namespace ProjectZ.InGame.GameObjects.Things
             AddComponent(UpdateComponent.Index, new UpdateComponent(Update));
 
             _actor = new OracleActor(this);
-            _brain = OracleEnemyBrainRegistry.Create("ages", id);
+            _brain = OracleEnemyBrainRegistry.Create("ages", behavior.Family);
         }
 
         public BodyComponent Body => _body;
         public OracleEnemyBehavior Behavior => _behavior;
+        public int FeetOffset => _feetOffset;
+        public int Direction => _actor?.Direction ?? 0;
         public int AnimationFrame => _frame;
         public int AnimationLength => _frames.Length;
 
@@ -222,7 +235,22 @@ namespace ProjectZ.InGame.GameObjects.Things
                     IsDead = true;
                     return;
                 }
-                EntityPosition.Set(new Vector2(position.X, position.Y + 8));
+                EntityPosition.Set(new Vector2(position.X,
+                    position.Y + _feetOffset));
+            }
+
+            // A single-room map only owns its own room. The object stream can
+            // contain neighbours/off-room placements from a large source
+            // layout; never draw them in the black border outside the map.
+            var maxX = Map.MapWidth * Values.TileSize;
+            var maxY = Map.MapHeight * Values.TileSize;
+            var sourceY = EntityPosition.Y - _feetOffset;
+            if (EntityPosition.X < 0 || sourceY < 0 ||
+                EntityPosition.X > maxX || sourceY > maxY)
+            {
+                _actor.Log($"culled outside room {EntityPosition.X:0},{sourceY:0}");
+                IsDead = true;
+                return;
             }
 
             _brain.Init(_actor);
@@ -301,8 +329,18 @@ namespace ProjectZ.InGame.GameObjects.Things
         {
             _collisionEnabled = enabled;
             _hittable.IsActive = enabled;
-            _damageField.IsActive = enabled;
+            _damageField.IsActive = enabled && _damageEnabled;
         }
+
+        public void SetDamageActive(bool enabled)
+        {
+            _damageEnabled = enabled;
+            _damageField.IsActive = _collisionEnabled && enabled;
+        }
+
+        public void SetImmovable(bool value) => _immovable = value;
+        public void SetShielded(bool value) => _shielded = value;
+        public void SetRepelling(bool value) => _repelling = value;
 
         public void SetVisible(bool visible)
         {
@@ -313,7 +351,7 @@ namespace ProjectZ.InGame.GameObjects.Things
         public void SpawnProjectile(int partId, int angle)
         {
             Map.Objects.SpawnObject(new ObjOracleProjectile(Map,
-                EntityPosition.X, EntityPosition.Y - 8, partId, angle));
+                EntityPosition.X, EntityPosition.Y - _feetOffset, partId, angle));
         }
 
         private void Update()
@@ -341,6 +379,21 @@ namespace ProjectZ.InGame.GameObjects.Things
         private Values.HitCollision OnHit(GameObject gameObject, Vector2 direction,
             HitType damageType, int damage, bool pieceOfPower)
         {
+            if (_repelling)
+            {
+                Game1.GameManager.PlaySoundEffect("D360-07-07");
+                return Values.HitCollision.RepellingParticle;
+            }
+
+            var swordHit = (damageType & (HitType.Sword | HitType.SwordSpin |
+                HitType.SwordHold | HitType.PegasusBootsSword)) != 0;
+            if (_shielded && swordHit && IsFrontalHit(direction))
+            {
+                Game1.GameManager.PlaySoundEffect("D360-07-07");
+                _actor.Log("shield block");
+                return Values.HitCollision.Enemy;
+            }
+
             var itemCollision = OracleCombatCatalog.NativeItemCollision(damageType);
             var effect = OracleCombatCatalog.CollisionEffect(_behavior.CollisionMode,
                 itemCollision);
@@ -373,8 +426,18 @@ namespace ProjectZ.InGame.GameObjects.Things
             effect is 0x08 or 0x09 or 0x0a or 0x0b or 0x15 or 0x16 or 0x17 or
                 0x18 or 0x19 or 0x1b or 0x1d or 0x21 or 0x2c or 0x34;
 
+        private bool IsFrontalHit(Vector2 direction)
+        {
+            var hit = Math.Abs(direction.X) > Math.Abs(direction.Y)
+                ? (direction.X > 0 ? 1 : 3)
+                : (direction.Y > 0 ? 2 : 0);
+            return hit == ((Direction + 2) & 0x03);
+        }
+
         private bool OnPush(Vector2 direction, PushableComponent.PushType type)
         {
+            if (_immovable)
+                return false;
             if (type == PushableComponent.PushType.Impact)
                 _body.Velocity = new Vector3(direction.X * 1.5f,
                     direction.Y * 1.5f, _body.Velocity.Z);
@@ -408,7 +471,7 @@ namespace ProjectZ.InGame.GameObjects.Things
             _actor.Log($"died at {EntityPosition.X:0},{EntityPosition.Y:0}");
             Map.Objects.DeleteObjects.Add(this);
             OracleDropSystem.SpawnDeath(Map,
-                EntityPosition.Position + new Vector2(0, -8),
+                EntityPosition.Position + new Vector2(0, -_feetOffset),
                 _id, _subId, _behavior, pieceOfPower);
         }
     }

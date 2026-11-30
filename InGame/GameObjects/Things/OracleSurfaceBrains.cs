@@ -188,7 +188,7 @@ namespace ProjectZ.InGame.GameObjects.Things
                     _counter = 1;
                     if (!TryChooseSpawn(actor, out var spawn))
                         break;
-                    actor.SetPosition(spawn + new Vector2(0, 8));
+                    actor.SetPosition(spawn);
                     _state = State.Emerging;
                     _spawned = false;
                     actor.SetVisible(true);
