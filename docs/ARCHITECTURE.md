@@ -183,9 +183,10 @@ contradictions > `ooa-godot` as accelerator > assumptions in `DECISIONS.md`.
 
 ## 8. DX-HD native alignment audit (2026-11-25)
 
-Status: **audit complete, refactor not started.** Detailed evidence and the
-bounded plan live in `AUDIT.md` section 9. This section records the target
-ownership so new work does not extend the parallel presentation layer.
+Status: **P0.1/P0.2 and the first P1.1 host are implemented; the full port is
+planned in `FULL_PORT_PLAN.md`.** Detailed evidence lives in `AUDIT.md` section
+9. This section records the target ownership so new work does not extend the
+parallel presentation layer.
 
 ### 8.1 What is already native
 
@@ -269,3 +270,75 @@ no bodies, so only Link currently benefits from it.
 - No room-sized map migration that breaks the DX-HD continuous camera.
 - No LA enemy AI reused as Oracle AI; reuse the component wiring and port the
   Oracle source state machine.
+
+## 9. Full-port integration architecture (2026-11-30)
+
+The detailed gap analysis, block plan and acceptance gates are in
+`FULL_PORT_PLAN.md`. This section is the binding ownership summary.
+
+### 9.1 Data flow
+
+```
+oracles-disasm / oracles-decomp / ooa-godot / top
+        |
+        v
+bulk import (ooa-godot tools + OracleAssetBuilder)
+        |
+        v
+versioned Oracle catalogs (entities, animations, scripts, text, save, systems)
+        |
+        v
+Oracle runtime adapters (pure C# simulation)
+        |
+        v
+DX-HD GameObjects/components (one engine)
+```
+
+The importer is offline and deterministic. The runtime never reads assembly,
+ROM bytes or Godot nodes. `oracles-disasm` is authoritative for data/assets/
+text/rooms/scripts; `oracles-decomp` for routine logic; `top` for formats and
+EU/JP extraction; `ooa-godot` as the working reconstruction and importer.
+
+### 9.2 Adapter seam
+
+`IOracleActorHost` exposes Oracle primitives (position, velocity, Z, direction,
+body/collision, animation, hitbox, damage, flags, part/drop spawn) and is
+implemented only by a `GameObject` adapter over native components. Species logic
+implements `IOracleActorBrain` and never touches `CSprite`, `BodyComponent` or
+`Map` directly. The world query owns room/RNG/tile queries. The animation sink
+owns `BaseAnimationComponent`/`AnimationComponent`; the combat sink owns
+`HittableComponent`/`DamageFieldComponent`/`AiDamageState`.
+
+### 9.3 Generated contracts
+
+One catalog per concern, all with source citations and SHA-256 manifests:
+entity catalog, animation catalog, object streams, text, script catalog/
+bindings, save layout, rings/seeds/harp/maps/audio/dungeon tables. Factories and
+renderers are catalog-driven; no per-ID or per-room switches. Missing frames,
+stats, templates or scripts fail the build.
+
+### 9.4 Engine and mod boundaries
+
+- Keep `GameObjectTemplates`, `.map`/`.map.data`, `.atlas`, `.ani`, `.lng` and
+  the in-game editors.
+- Oracle template IDs are namespaced (`oracle*`); never reuse an LA ID.
+- Oracle map metadata is versioned; object parameters remain
+  bool/int/float/string/Rectangle so maps stay editor-authorable.
+- Oracle fidelity overrides DX-HD behavior where they conflict (room/scroll
+  secrets, `$550` save, Oracle items/UI/audio); DX-HD presentation features are
+  kept behind adapters.
+- The current checkout is WindowsDX/D3D11 only. Multiplatform is a separate
+  backend project, not a reason to duplicate gameplay.
+
+### 9.5 Block ownership
+
+| Block | Owner | Gate |
+|---|---|---|
+| A | importer | all catalogs/animations/text/scripts generated, hashes stable |
+| B | entity adapter/factory | all 517 maps spawn 0 dropped placements |
+| C | enemy/combat brains | 64 species/bosses, sampled trace parity |
+| D | script/text/progression | 125 opcodes, 2,824 text IDs, critical path |
+| E | dungeons/UI/save/audio | full Ages playthrough |
+
+No block starts before the previous gate is green. The plan is paused pending
+approval.

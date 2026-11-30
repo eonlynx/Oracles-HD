@@ -1,8 +1,10 @@
 # Progress and parity tracker
 
-Snapshot: **2026-11-25**, P0.1/P0.2/P1.1 block on top of `5a08547` (native
-actor anchor/shadows, torch host, Octorok host + PART18), base
-Links-Awakening-DX-HD v2.0.6 (`2e68849`).
+Snapshot: **2026-11-30**, full-port audit superseding the P0.1/P0.2/P1.1
+snapshot (2 stitched overworlds, 7 room-specific maps, 36 present + 16 past
+interiors, 456 dungeon rooms, 8 Octorok hosts, 1 hosted species). Base
+Links-Awakening-DX-HD v2.0.6
+(`2e68849`). Master plan: `FULL_PORT_PLAN.md`.
 
 Status legend:
 
@@ -11,12 +13,31 @@ Status legend:
 - **Not started** - no implementation.
 - **Blocked** - needs a decision or missing source data.
 
+## 0. Full-port baseline (2026-11-30)
+
+The detailed audit and execution plan are in `FULL_PORT_PLAN.md`. The short
+version:
+
+| Area | Current | Target |
+|---|---|---|
+| Maps | 517 generated (2 overworlds, 7 room-specific, 52 interiors, 456 dungeon-group rooms) | same, plus large rooms/stairs/floors |
+| Enemy placements | 1,198 typed rows; 789 enemy / 145 part / 264 item | all instantiated from source |
+| Native enemy hosts | 1 species, 8 instances (`$09` only) | 64 species classes + bosses/parts |
+| Animations | 1 default per interaction; Octorok 4-direction + PART18 | every animation for every actor |
+| Scripts | 23 opcodes, 4 scripts, 2 bindings | 125 opcodes/93 handlers, all content |
+| Text | 0 of 2,824 Ages IDs | full text.yaml import |
+| Systems | 0 rings/seeds/Harp/minimap/`$550` save/Oracle audio | full parity |
+
+No Block A work starts until the plan is approved. `ENEMY_MAPPING.md` remains
+the per-ID enemy classification; `FULL_PORT_PLAN.md` supersedes older coverage
+counts in this file where they disagree.
+
 ## 1. Engine and platform
 
 | System | Status | Notes |
 |---|---|---|
 | DX-HD engine fork (render, camera, entities, overlays, save, UI) | Done | v2.0.6 base imported unchanged where possible. |
-| .NET 8 build | Done | `net8.0-windows`, 0 errors, 48 pre-existing warnings. |
+| .NET 8 build | Done | `net8.0-windows`, 0 errors, ~50 warnings (upstream + test harness). |
 | Runtime startup | Done | `--oracle` boots directly into the generated overworld; opt-in `ORACLE_PERF_TRACE=1` timestamps startup/map loads (`docs/PERFORMANCE.md`). |
 | Map metadata (`#oracle-map v1`) | Done | Group/era/kind/room size/grid/room/floor/dungeon/camera; parsed into `Map.OracleInfo`. |
 | Camera policy | Done | DX-HD smooth follow everywhere, including houses; `Map.CameraTarget` only for explicit gameplay/puzzle locks. |
@@ -157,21 +178,26 @@ Estimates are phase-weighted, not line counts:
 
 | Track | Estimate | Basis |
 |---|---|---|
-| Ages asset layer | ~70 % | Maps, tilesets, palettes, collisions, terrain, animations, first object/atlas pipeline; missing room gfx, enemies, full dungeons. |
-| Ages runtime | ~20 % | Walking, camera, tile collisions, terrain, tile animation, first warps/objects; missing enemy AI, UI, save, audio, text. |
-| Ages content (enemies, bosses, items, scripts, progression) | ~1-3 % | First static NPCs and Maku eyes only. |
-| Seasons | ~5 % | Basic table parsing only. |
-| Overall project | ~12-17 % | Vertical slice works; content is the long pole. |
+| Ages asset layer | ~75-80 % | Maps, tilesets, palettes, collisions/terrain, 616 interaction frames and first enemy/part atlas; missing all non-Octorok sprites/anims, text/audio/room gfx. |
+| Ages runtime | ~15-20 % | Walking, camera, tile collisions, terrain, room lifecycle, script/entity skeletons; missing generic entity/combat, UI, save, audio, text. |
+| Ages content (enemies, bosses, items, scripts, progression) | ~3-5 % | 1 of 64 species, 2 NPC bindings, 0 bosses/items/rings/essences; 995 room effects mostly no-op. |
+| Seasons | ~5 % | Basic tables only. |
+| Overall project | ~15-20 % | Maps are ahead; behaviour/content is the long pole. |
 
 ## 5. Next milestone
 
-See `ROADMAP.md` -> "Immediate next tasks". The Phase 3/4 acceptance (enter an
-interior through a warp, see the animated Maku eyes, load first NPCs) is met for
-the present-day slice. Infrastructure for scripts is in: session state, room
-load/enter hooks, room-entry effect table, game profile and typed interaction
-behaviour table. Next: the script engine (`CutsceneCommandCatalog` +
-`CutsceneCommandRunner`), then enemies/parts, dungeons and Seasons content.
+The incremental P0/P1 path is superseded by `FULL_PORT_PLAN.md`. The next
+authorized milestone is **Block A (bulk deterministic import)** after approval
+of the six decisions in `FULL_PORT_PLAN.md` section 8:
 
-Per-content inventory (enemies, NPCs, items, scripts): `COVERAGE.md`.
+1. pin source commits;
+2. adopt the `ooa-godot` importer contracts;
+3. make `$550` save authoritative;
+4. keep this phase WindowsDX-only;
+5. namespace Oracle templates/IDs;
+6. Ages first, Seasons after the Ages gate.
+
+No runtime enemy/script/UI work should start before Block A's counts and hashes
+are green. Per-content inventory: `COVERAGE.md` and `ENEMY_MAPPING.md`.
 
 
