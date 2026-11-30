@@ -142,8 +142,12 @@ sub-block, after the family/trap gate.
   audit count is 999.
 - Directed verification: `g4_r70` and `g4_r45` render the full 15x11 room;
   Blade Traps and Ropes spawn on walkable floor, not walls or the black border.
-- Remaining C.2 debt: per-boss state machines, heart-container/essence room
-  rewards and the OAM/tile flicker from `AUDIT.md` 10.3.
+- Boss rewards are data-driven (`boss_rewards.tsv`): heart container, the
+  eight essence bits, `MaxHearths`/healing and persisted
+  `EssencesObtained`/`BossesDefeated`.
+- Remaining C.2 debt: the literal per-boss state machines and the OAM/tile
+  palette-6 variant selector from `AUDIT.md` 10.3/11.9. **Block C is not
+  marked closed yet.**
 
 ## 1. Engine and platform
 

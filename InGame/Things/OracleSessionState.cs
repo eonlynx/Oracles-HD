@@ -21,6 +21,10 @@ namespace ProjectZ.InGame.Things
         public int RoomStateModifier { get; private set; }
         public readonly int[] SeedCounts = new int[5];
         public int OreChunks;
+        /// <summary>Native wEssencesObtained: bit 0..7, one per dungeon essence.</summary>
+        public int EssencesObtained { get; set; }
+        /// <summary>Bit 0..7 per dungeon boss, kept with the session for saves.</summary>
+        public int BossesDefeated { get; set; }
         public int Group { get; private set; } = -1;
         public int Room { get; private set; } = -1;
         public int EntryDirection { get; private set; } = -1;
@@ -57,6 +61,8 @@ namespace ProjectZ.InGame.Things
             IsLinkedGame = false;
             Array.Clear(SeedCounts, 0, SeedCounts.Length);
             OreChunks = 0;
+            EssencesObtained = 0;
+            BossesDefeated = 0;
 
             if (introFlag is >= 0 and < GlobalFlagCount)
                 _globalFlags[introFlag] = true;
@@ -137,7 +143,8 @@ namespace ProjectZ.InGame.Things
                 rooms[group] = new byte[RoomsPerGroup];
                 Array.Copy(_roomFlags[group], rooms[group], RoomsPerGroup);
             }
-            return new OracleSessionSnapshot(globals, rooms, RoomStateModifier, Group, Room, EntryDirection);
+            return new OracleSessionSnapshot(globals, rooms, RoomStateModifier,
+                Group, Room, EntryDirection, EssencesObtained, BossesDefeated);
         }
 
         public void Restore(OracleSessionSnapshot snapshot)
@@ -155,6 +162,26 @@ namespace ProjectZ.InGame.Things
             Group = snapshot.Group;
             Room = snapshot.Room;
             EntryDirection = snapshot.EntryDirection;
+            EssencesObtained = snapshot.EssencesObtained & 0xff;
+            BossesDefeated = snapshot.BossesDefeated & 0xff;
+        }
+
+        public bool HasEssence(int index) =>
+            index is >= 0 and < 8 && (EssencesObtained & (1 << index)) != 0;
+
+        public void ObtainEssence(int index)
+        {
+            if (index is >= 0 and < 8)
+                EssencesObtained |= 1 << index;
+        }
+
+        public bool HasBossDefeated(int index) =>
+            index is >= 0 and < 8 && (BossesDefeated & (1 << index)) != 0;
+
+        public void MarkBossDefeated(int index)
+        {
+            if (index is >= 0 and < 8)
+                BossesDefeated |= 1 << index;
         }
     }
 
@@ -164,5 +191,7 @@ namespace ProjectZ.InGame.Things
         int RoomStateModifier,
         int Group,
         int Room,
-        int EntryDirection);
+        int EntryDirection,
+        int EssencesObtained = 0,
+        int BossesDefeated = 0);
 }

@@ -1,0 +1,21 @@
+id	kind	essence_index	source
+0x78	heart+essence	0	commonBossCode.s; dungeon boss order
+0x79	heart+essence	1	commonBossCode.s; dungeon boss order
+0x7a	heart+essence	2	commonBossCode.s; dungeon boss order
+0x7b	heart+essence	3	commonBossCode.s; dungeon boss order
+0x7c	heart+essence	4	commonBossCode.s; dungeon boss order
+0x7d	heart+essence	5	commonBossCode.s; dungeon boss order
+0x7e	heart+essence	6	commonBossCode.s; dungeon boss order
+0x05	heart+essence	7	commonBossCode.s; dungeon boss order
+0x07	heart+essence	7	commonBossCode.s; dungeon boss order
+0x02	heart	-1	commonBossCode.s; dungeon boss order
+0x06	heart	-1	commonBossCode.s; dungeon boss order
+0x61	heart	-1	commonBossCode.s; dungeon boss order
+0x70	heart	-1	commonBossCode.s; dungeon boss order
+0x71	heart	-1	commonBossCode.s; dungeon boss order
+0x72	heart	-1	commonBossCode.s; dungeon boss order
+0x73	heart	-1	commonBossCode.s; dungeon boss order
+0x74	heart	-1	commonBossCode.s; dungeon boss order
+0x76	heart	-1	commonBossCode.s; dungeon boss order
+0x77	heart	-1	commonBossCode.s; dungeon boss order
+0x7f	heart	-1	commonBossCode.s; dungeon boss order

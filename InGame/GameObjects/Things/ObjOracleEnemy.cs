@@ -494,6 +494,21 @@ namespace ProjectZ.InGame.GameObjects.Things
             _actor.Log($"died at {EntityPosition.X:0},{EntityPosition.Y:0}");
             if (_bossBar != null)
                 Map.Objects.DeleteObjects.Add(_bossBar);
+            if (_boss && OracleCombatCatalog.TryGetBossReward(_id, out var reward))
+            {
+                var center = EntityPosition.Position +
+                    new Vector2(0, -_feetOffset);
+                var session = Game1.GameManager.OracleSession;
+                if (reward.HeartContainer)
+                    Map.Objects.SpawnObject(new ObjOracleBossReward(Map,
+                        center + new Vector2(-8, 0),
+                        reward with { EssenceIndex = -1 }));
+                if (reward.EssenceIndex >= 0 &&
+                    !session.HasBossDefeated(reward.EssenceIndex))
+                    Map.Objects.SpawnObject(new ObjOracleBossReward(Map,
+                        center + new Vector2(8, 0),
+                        reward with { HeartContainer = false }));
+            }
             Map.Objects.DeleteObjects.Add(this);
             OracleDropSystem.SpawnDeath(Map,
                 EntityPosition.Position + new Vector2(0, -_feetOffset),

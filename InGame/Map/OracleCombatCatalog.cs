@@ -58,6 +58,9 @@ namespace ProjectZ.InGame.Map
         int Id, string WallMode, string AnimationMode, bool Shadow,
         int Lifetime, int Speed, int Damage, string Source);
 
+    internal sealed record OracleBossReward(
+        int Id, bool HeartContainer, int EssenceIndex, string Source);
+
     /// <summary>
     /// Runtime view of the Block C combat catalogs. It owns no species rules:
     /// collision effects, drop rolls and spawn-tile rules are read verbatim
@@ -73,6 +76,7 @@ namespace ProjectZ.InGame.Map
         private static HashSet<int>[]? _spawnTiles;
         private static Dictionary<int, OraclePartInfo>? _parts;
         private static Dictionary<int, OraclePartBehavior>? _partBehaviors;
+        private static Dictionary<int, OracleBossReward>? _bossRewards;
         private static Dictionary<(int Id, int SubId), OracleEnemyInfo>? _enemies;
         private static bool _loaded;
 
@@ -102,6 +106,15 @@ namespace ProjectZ.InGame.Map
             if (_partBehaviors != null && _partBehaviors.TryGetValue(id, out behavior!))
                 return true;
             behavior = null!;
+            return false;
+        }
+
+        public static bool TryGetBossReward(int id, out OracleBossReward reward)
+        {
+            EnsureLoaded();
+            if (_bossRewards != null && _bossRewards.TryGetValue(id, out reward!))
+                return true;
+            reward = null!;
             return false;
         }
 
@@ -211,7 +224,9 @@ namespace ProjectZ.InGame.Map
 
             _parts = new Dictionary<int, OraclePartInfo>();
             _partBehaviors = new Dictionary<int, OraclePartBehavior>();
+            _bossRewards = new Dictionary<int, OracleBossReward>();
             _enemies = new Dictionary<(int, int), OracleEnemyInfo>();
+            LoadBossRewards(Path.Combine(audit, "oracle_ages_boss_rewards.tsv"));
             LoadParts(Path.Combine(Values.PathMapsFolder, "..", "Map Objects",
                 "oracle_ages_part_stats.tsv"));
             LoadPartBehaviors(Path.Combine(audit, "oracle_ages_part_behaviors.tsv"));
@@ -344,6 +359,25 @@ namespace ProjectZ.InGame.Map
                     int.Parse(cells[5], CultureInfo.InvariantCulture),
                     int.Parse(cells[6], CultureInfo.InvariantCulture),
                     cells.Length > 7 ? cells[7] : "");
+            }
+        }
+
+        private static void LoadBossRewards(string path)
+        {
+            if (!File.Exists(path))
+                return;
+            var lines = File.ReadAllLines(path);
+            for (var i = 1; i < lines.Length; i++)
+            {
+                var cells = lines[i].Split('\t');
+                if (cells.Length < 3)
+                    continue;
+                var id = ParseHex(cells[0]);
+                var kind = cells[1];
+                var essence = int.Parse(cells[2], CultureInfo.InvariantCulture);
+                _bossRewards![id] = new OracleBossReward(
+                    id, kind.Contains("heart", StringComparison.Ordinal),
+                    essence, cells.Length > 3 ? cells[3] : "");
             }
         }
 

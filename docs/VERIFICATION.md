@@ -541,6 +541,17 @@ Dungeon `$0e` verification: `room05ec` is an alias of `room05d0` in
 `roomLayoutData.s`; `dungeons --dungeon 0e` now builds and the room-effect
 count is 999.
 
+Boss reward verification (static):
+
+- `Data/Maps/Audit/oracle_ages_boss_rewards.tsv` contains the eight dungeon
+  bosses with essence indices 0-7 and the final/miniboss heart-only rows.
+- `OracleSessionState.Capture/Restore` round-trips `EssencesObtained` and
+  `BossesDefeated`.
+- `ObjOracleBossReward` uses the native heart-container treasure `$2a` and the
+  `INTERAC_ESSENCE $7f` sprite for the essence.
+- The per-boss state machines and the palette-6 interaction variant selector
+  are still open; do not mark Block C closed until they are implemented.
+
 
 
 

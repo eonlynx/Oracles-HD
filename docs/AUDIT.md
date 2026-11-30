@@ -785,3 +785,21 @@ Dungeon `$0e` is unblocked generically: `roomLayoutData.s` aliases
 `room05ec` to `room05d0`, and `GetRoomLayout` now resolves
 `m_RoomLayoutData` aliases instead of treating the room as missing. The
 room-effect audit count is therefore 999, not 995.
+
+### 11.9 Boss rewards and OAM/tile root cause
+
+Boss rewards are now data-driven: `boss_rewards.tsv` maps each boss id to the
+heart container and one of the eight essence bits. `ObjOracleBossReward`
+spawns the native heart/essence sprite, grants `MaxHearths`/healing, and writes
+`OracleSessionState.EssencesObtained`/`BossesDefeated`. The session snapshot
+now persists both bitmasks. This is implemented but the per-boss death scripts
+are still generic; the reward path is ready for the literal boss state
+machines.
+
+The OAM/tile 10.3 root cause is now identified: interactions `$2d` and `$34`
+declare palette 6 in `interactionData.s`; `InteractionSprites.DrawBlock` only
+loads standard palettes 0-5 and falls back to palette 0 for 6/7. The visible
+patch is therefore a palette-6 block composed with the wrong palette. A correct
+fix needs per-room palette-6 variants (the same interaction can appear under
+different room palette headers), not an id exception. That variant selector is
+not implemented yet, so 10.3 remains open.

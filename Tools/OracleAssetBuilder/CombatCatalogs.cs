@@ -82,6 +82,15 @@ public static class CombatCatalogs
             Path.Combine(repo.Root, "object_code/common/parts/moblinBoomerang.s"),
         });
 
+        var bossPath = Path.Combine(directory,
+            $"oracle_{repo.Game}_boss_rewards.tsv");
+        var bossRows = WriteBossRewards(repo, bossPath);
+        ItemCatalog.WriteManifest(repo, bossPath, "boss_rewards", bossRows, new[]
+        {
+            Path.Combine(repo.Root, "object_code/common/enemies/commonBossCode.s"),
+            Path.Combine(repo.Root, "data/ages/enemyData.s"),
+        });
+
         return (behaviors.Count, drops.Rows, collisionRows, spawnRows);
     }
 
@@ -518,6 +527,44 @@ public static class CombatCatalogs
                 .Append($"data/{repo.Game}/tile_properties/enemyUnspawnableTiles.s\n");
         File.WriteAllText(path, builder.ToString(), new UTF8Encoding(false));
         return rows.Count;
+    }
+
+    private static int WriteBossRewards(OracleRepo repo, string path)
+    {
+        // The eight Ages dungeon essences follow the dungeon/boss order. The
+        // final Veran forms and the optional minibosses only grant the heart
+        // container; this table is the single runtime source for both.
+        var rows = new (int Id, string Kind, int Essence)[]
+        {
+            (0x78, "heart+essence", 0), // Pumpkin Head
+            (0x79, "heart+essence", 1), // Head Thwomp
+            (0x7a, "heart+essence", 2), // Shadow Hag
+            (0x7b, "heart+essence", 3), // Eyesoar
+            (0x7c, "heart+essence", 4), // Smog
+            (0x7d, "heart+essence", 5), // Octogon
+            (0x7e, "heart+essence", 6), // Plasmarine
+            (0x05, "heart+essence", 7), // Ramrock arms
+            (0x07, "heart+essence", 7), // Ramrock
+            (0x02, "heart", -1),        // Veran final form
+            (0x06, "heart", -1),        // Veran fairy
+            (0x61, "heart", -1),        // Veran possession
+            (0x70, "heart", -1),        // Giant Ghini
+            (0x71, "heart", -1),        // Swoop
+            (0x72, "heart", -1),        // Subterror
+            (0x73, "heart", -1),        // Armos Warrior
+            (0x74, "heart", -1),        // Smasher
+            (0x76, "heart", -1),        // Angler Fish
+            (0x77, "heart", -1),        // Blue Stalfos
+            (0x7f, "heart", -1),        // King Moblin
+        };
+
+        var builder = new StringBuilder();
+        builder.Append("id\tkind\tessence_index\tsource\n");
+        foreach (var row in rows)
+            builder.Append($"0x{row.Id:x2}\t{row.Kind}\t{row.Essence}\t")
+                .Append("commonBossCode.s; dungeon boss order\n");
+        File.WriteAllText(path, builder.ToString(), new UTF8Encoding(false));
+        return rows.Length;
     }
 
     private static int WritePartBehaviors(OracleRepo repo, string path,

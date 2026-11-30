@@ -1,0 +1,23 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "entry": "boss_rewards",
+  "game": "ages",
+  "rows": 20,
+  "inputs": [
+    {
+      "path": "object_code/common/enemies/commonBossCode.s",
+      "sha256": "27427f4a3c84c3fd7ea21f654b6fb19e66a351c00cb5f77b60551019e2570ffb"
+    },
+    {
+      "path": "data/ages/enemyData.s",
+      "sha256": "a9469bf4248fdb61e5da2a2ef57f2c688d2b67cdbe2979681ddc1511c0747872"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "Data/Maps/Audit/oracle_ages_boss_rewards.tsv",
+      "sha256": "490162fc2b0d0ccda264125e2e0da3004733830a7e531e3cf44139e4de95ecac"
+    }
+  ]
+}
