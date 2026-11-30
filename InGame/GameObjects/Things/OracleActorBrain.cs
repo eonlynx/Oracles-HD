@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using ProjectZ.InGame.GameObjects.Base.CObjects;
+using ProjectZ.InGame.GameObjects.Base.Components;
+using ProjectZ.InGame.GameObjects.Base.Components.AI;
+using ProjectZ.InGame.GameObjects.Things;
+using ProjectZ.InGame.Map;
+using ProjectZ.InGame.Things;
+
+namespace ProjectZ.InGame.GameObjects.Things
+{
+    /// <summary>
+    /// One registered species brain. The host owns presentation/components;
+    /// the brain owns only the native state machine and talks through this
+    /// actor facade.
+    /// </summary>
+    internal interface IOracleActorBrain
+    {
+        void Init(OracleActor actor);
+        void Update(OracleActor actor);
+        void OnCollision(OracleActor actor, Values.BodyCollision collision);
+        void OnHit(OracleActor actor, bool lethal) { }
+    }
+
+    /// <summary>
+    /// Species facade exposed to brains. It deliberately exposes no room or
+    /// object-id switches: all constants come from the behavior catalog.
+    /// </summary>
+    internal sealed class OracleActor
+    {
+        private readonly ObjOracleEnemy _owner;
+
+        public OracleActor(ObjOracleEnemy owner)
+        {
+            _owner = owner;
+        }
+
+        public ObjOracleEnemy Owner => _owner;
+        public BodyComponent Body => _owner.Body;
+        public OracleEnemyBehavior Behavior => _owner.Behavior;
+        public int Id => Behavior.Id;
+        public int SubId => Behavior.SubId;
+        public string Family => Behavior.Family;
+        public int Direction { get; private set; }
+        public int Frame => _owner.AnimationFrame;
+        public int AnimationLength => _owner.AnimationLength;
+        public int Z => (int)_owner.EntityPosition.Z;
+        public Vector2 Position => _owner.EntityPosition.Position;
+        public Vector2 LinkPosition => MapManager.ObjLink?.EntityPosition.Position ?? Position;
+        public bool PlayerInRoom => _owner.PlayerInCurrentRoom();
+        public bool LinkWithinDistance(int pixels) =>
+            Vector2.DistanceSquared(Position, LinkPosition) <= pixels * pixels;
+
+        public void SetDirection(int direction)
+        {
+            Direction = direction & 0x03;
+            _owner.SetAnimation(Direction);
+        }
+
+        public void SetAnimation(int animation) => _owner.SetAnimation(animation);
+        public bool ConsumeAnimationWrap() => _owner.ConsumeAnimationWrap();
+        public void MoveAngle(int angle, int speedRaw) =>
+            Body.VelocityTarget = AngleVector(angle) * (speedRaw / 40f);
+        public void MoveCardinal(int direction, int speedRaw) =>
+            MoveAngle((direction & 0x03) * 8, speedRaw);
+        public void Stop() => Body.VelocityTarget = Vector2.Zero;
+        public void SetVelocity(Vector2 velocity) => Body.Velocity = new Vector3(velocity.X, velocity.Y, Body.Velocity.Z);
+
+        public void Jump(int speedZRaw, int gravityRaw)
+        {
+            Body.IgnoresZ = false;
+            Body.Gravity = -Math.Abs(gravityRaw) / 256f;
+            Body.Velocity.Z = -Signed16(speedZRaw) / 256f;
+        }
+
+        public void SetZ(int z) => _owner.EntityPosition.Z = z;
+        public void SetCollisionEnabled(bool enabled) => _owner.SetCollisionEnabled(enabled);
+        public void SetVisible(bool visible) => _owner.SetVisible(visible);
+        public void SetPosition(Vector2 position) => _owner.EntityPosition.Set(position);
+
+        public void SpawnEnemy(int id, int subId, Vector2 position)
+        {
+            if (!OracleCombatCatalog.TryGetEnemy(id, subId, out var info))
+                return;
+            _owner.Map.Objects.SpawnObject(new ObjOracleEnemy(_owner.Map,
+                (int)position.X - 8, (int)position.Y - 16, id, subId,
+                Math.Max(1, info.Health), Math.Max(1, info.Damage),
+                info.RadiusY, info.RadiusX, 0, 0, 0, 0, 0, 0));
+        }
+        public void FaceLinkCardinal() => SetDirection(AngleToLink() >> 3);
+
+        public int AngleToLink() => AngleTo(LinkPosition);
+        public int AngleTo(Vector2 target)
+        {
+            var delta = target - Position;
+            var radians = MathF.Atan2(delta.X, -delta.Y);
+            var angle = (int)MathF.Round(radians / (MathF.PI * 2f) * 32f) & 0x1f;
+            return angle;
+        }
+
+        public void SpawnProjectile(int partId, int angle)
+        {
+            _owner.SpawnProjectile(partId, angle);
+        }
+
+        public void Log(string message) => OracleScriptRuntime.Trace(
+            $"oracle-brain ${Id:x2}:{SubId:x2} {Family} {message}");
+
+        public static Vector2 AngleVector(int angle)
+        {
+            var radians = angle * MathF.PI / 16f;
+            return new Vector2(MathF.Sin(radians), -MathF.Cos(radians));
+        }
+
+        private static int Signed16(int value) =>
+            value >= 0x8000 ? value - 0x10000 : value;
+    }
+
+    /// <summary>
+    /// Typed brain factory keyed by (game, enemy id). Adding a species means
+    /// registering a brain here or in its family file, never editing the host.
+    /// </summary>
+    internal static class OracleEnemyBrainRegistry
+    {
+        private static readonly Dictionary<(string Game, int Id), Func<IOracleActorBrain>> Factories = new();
+
+        static OracleEnemyBrainRegistry()
+        {
+            Register("ages", 0x09, () => new OracleOctorokBrain());
+            Register("ages", 0x0a, () => new OracleBoomerangMoblinBrain());
+            Register("ages", 0x0b, () => new OracleLeeverBrain());
+            Register("ages", 0x0c, () => new OracleArrowMoblinBrain());
+            Register("ages", 0x30, () => new OracleTektiteBrain());
+            Register("ages", 0x34, () => new OracleZolBrain());
+            Register("ages", 0x3e, () => new OraclePeahatBrain());
+        }
+
+        public static void Register(string game, int id, Func<IOracleActorBrain> factory) =>
+            Factories[(game, id)] = factory;
+
+        public static IOracleActorBrain Create(string game, int id) =>
+            Factories.TryGetValue((game, id), out var factory)
+                ? factory()
+                : new OracleWanderBrain();
+    }
+
+    /// <summary>
+    /// Explicit fallback for species whose brain is not ported yet. It is a
+    /// normal registered-style brain, so the host never branches on id.
+    /// </summary>
+    internal sealed class OracleWanderBrain : IOracleActorBrain
+    {
+        private int _counter;
+
+        public void Init(OracleActor actor)
+        {
+            actor.SetDirection(OracleNativeRandom.NextCardinalDirection());
+            _counter = 30 + (OracleNativeRandom.Next().Value & 0x3f);
+        }
+
+        public void Update(OracleActor actor)
+        {
+            if (--_counter > 0)
+            {
+                actor.MoveCardinal(actor.Direction, Math.Max(1, actor.Behavior.Speed));
+                return;
+            }
+            actor.SetDirection(OracleNativeRandom.NextCardinalDirection());
+            _counter = 30 + (OracleNativeRandom.Next().Value & 0x3f);
+        }
+
+        public void OnCollision(OracleActor actor, Values.BodyCollision collision)
+        {
+            if (collision != Values.BodyCollision.None)
+                actor.SetDirection(OracleNativeRandom.NextCardinalDirection());
+        }
+    }
+}

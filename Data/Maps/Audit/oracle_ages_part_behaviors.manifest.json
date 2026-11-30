@@ -1,0 +1,27 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "entry": "part_behaviors",
+  "game": "ages",
+  "rows": 91,
+  "inputs": [
+    {
+      "path": "object_code/common/parts/octorokProjectile.s",
+      "sha256": "9b62d49652f165aa3e45eff11aec7ed5fabbcd276e19039a431fa52ce5b0f587"
+    },
+    {
+      "path": "object_code/common/parts/enemyArrow.s",
+      "sha256": "76fcb4d2ebeba7cf11fed7b5e33dd46f2a4ad2f6ec0156dfb5f5a6f15ce1f846"
+    },
+    {
+      "path": "object_code/common/parts/moblinBoomerang.s",
+      "sha256": "ff89d257c5c9037189110a712cb7f0891067dbbea900d9355dacd0347c557a0f"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "Data/Maps/Audit/oracle_ages_part_behaviors.tsv",
+      "sha256": "83384c2842ab5bbada78bb254d1bd974bc3fb32b6b57418e57217f3836bf109b"
+    }
+  ]
+}

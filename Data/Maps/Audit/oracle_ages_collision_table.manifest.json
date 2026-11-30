@@ -1,0 +1,19 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "entry": "collision_table",
+  "game": "ages",
+  "rows": 3072,
+  "inputs": [
+    {
+      "path": "data/ages/objectCollisionTable.s",
+      "sha256": "3e2daeb45d79428018540153a94669e4faaa35556df141caf319a9a0eb34f64d"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "Data/Maps/Audit/oracle_ages_collision_table.tsv",
+      "sha256": "49f58aa6091ff3096d1a87644a4d574115e9817d0befee87e046a75769183089"
+    }
+  ]
+}

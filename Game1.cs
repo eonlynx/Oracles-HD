@@ -160,6 +160,8 @@ namespace ProjectZ
         public Game1(bool editorMode, bool loadFirstSave)
         {
             OraclePerf.Mark("game constructor start");
+            OracleFreezeEnemies = OracleFreezeEnemies ||
+                Environment.GetEnvironmentVariable("ORACLE_FREEZE_ENEMIES") == "1";
 #if WINDOWS
             _windowForm = (Forms.Form)Forms.Control.FromHandle(Window.Handle);
             _windowForm.Icon = Properties.Resources.Icon;

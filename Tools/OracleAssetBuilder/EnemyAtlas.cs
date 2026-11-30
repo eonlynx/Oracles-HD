@@ -159,6 +159,7 @@ public static class EnemyAtlas
                     enemy.RoomFlagMask.ToString(),
                     enemy.RoomFlagValue.ToString(),
                     enemy.Var03.ToString(),
+                    enemy.Flags.ToString(),
                 }));
                 continue;
             }

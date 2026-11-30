@@ -1,0 +1,19 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "entry": "drop_tables",
+  "game": "ages",
+  "rows": 168,
+  "inputs": [
+    {
+      "path": "code/treasureAndDrops.s",
+      "sha256": "f87ae53473623f00c824450bfc733db74c3351a79e1cfefaee3402aee60b410a"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "Data/Maps/Audit/oracle_ages_drop_tables.tsv",
+      "sha256": "fe6e9ecce2d9ad84f1c6b5e39ad7fc4563dc557ef31655fdeaefe497c063147d"
+    }
+  ]
+}

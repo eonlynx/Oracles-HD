@@ -2,7 +2,7 @@
 
 Snapshot: **2026-11-30**, full-port audit superseding the P0.1/P0.2/P1.1
 snapshot (2 stitched overworlds, 7 room-specific maps, 36 present + 16 past
-interiors, 456 dungeon rooms, 8 Octorok hosts, 1 hosted species). Base
+interiors, 456 dungeon rooms, 7 surface species via typed brains). Base
 Links-Awakening-DX-HD v2.0.6
 (`2e68849`). Master plan: `FULL_PORT_PLAN.md`.
 
@@ -21,9 +21,9 @@ version:
 | Area | Current | Target |
 |---|---|---|
 | Maps | 517 generated (2 overworlds, 7 room-specific, 52 interiors, 456 dungeon-group rooms) | same, plus large rooms/stairs/floors |
-| Enemy placements | 1,198 typed rows; 789 enemy / 145 part / 264 item | all instantiated from source |
-| Native enemy hosts | 1 species, 8 instances (`$09` only) | 64 species classes + bosses/parts |
-| Animations | 1 default per interaction; Octorok 4-direction + PART18 | every animation for every actor |
+| Enemy placements | 2,236 typed rows; 563 enemy / 226 item / 126 part / 496 NPC | all instantiated from source |
+| Native enemy hosts | 7 surface species via typed brains; 143 catalog rows | 64 species classes + bosses/parts |
+| Animations | all 535 enemy / 285 part / 12 item / 5,901 interaction sets imported | every animation for every actor |
 | Scripts | 23 opcodes, 4 scripts, 2 bindings | 125 opcodes/93 handlers, all content |
 | Text | 0 of 2,824 Ages IDs | full text.yaml import |
 | Systems | 0 rings/seeds/Harp/minimap/`$550` save/Oracle audio | full parity |
@@ -56,8 +56,8 @@ supersedes older coverage counts where they disagree.
 
 - `ObjOracleEnemy` is the generic native host: body, draw, shadow, hittable,
   damage, pushable and catalog-driven animation. `oracleEnemy` is emitted for
-  every enemy with a stat row; `Random` enemies are relocated to the nearest
-  walkable cell until Block C ports the native 256-draw RNG.
+  every enemy with a stat row. Block C replaced the provisional random placement
+  with the native 256-draw RNG and a full body-footprint clearance check.
 - `ObjOracleSprite` exposes `InteractComponent` for NPCs.
 - `ObjOracleProp` renders part/item catalog frames with native draw/shadow.
 - Treasure ids are resolved through `treasureObjectData.s` -> interaction `$60`
@@ -70,8 +70,39 @@ supersedes older coverage counts where they disagree.
   placements. Live captures verified enemies, items, part `$5a`, shadows and
   Y-sort in g0.
 
-Remaining boundary: NPC dialogue/script dispatch is Block D. Next is **Block C
-(literal AI/combat, starting with Octorok and surface fauna)**.
+Remaining boundary: NPC dialogue/script dispatch is Block D.
+
+### Block C Hito C.1 complete (2026-11-30)
+
+The generic combat vertical slice is in place for the Ages surface fauna:
+
+- `IOracleActorBrain` + `OracleActor` facade + `OracleEnemyBrainRegistry`
+  keyed by `(game, enemyId)`. `ObjOracleEnemy` owns only components and
+  presentation; it contains no species switches. Registered brains: Octorok
+  `$09`, boomerang Moblin `$0a`, Leever `$0b`, arrow Moblin `$0c`, Tektite
+  `$30`, Zol `$34`, Peahat `$3e`; unknown rows use the explicit
+  `OracleWanderBrain` fallback.
+- Native `OracleNativeRandom` (bank0 16-bit LFSR, seeds `$37/$0d`) and the
+  source `generateRandomBuffer`/`0x40`-attempt placement path. Random enemies
+  now use the 256-draw room permutation, reservations, room bounds, collision
+  tiles and a full body-footprint check.
+- Combat reads `enemyData.s` collision modes, `objectCollisionTable.s` effects,
+  `itemDropTables`/sets/probabilities and `partData.s`/part code contracts.
+  Sword, boomerang, bomb, seed, burn, stun/no-knockback and shield responses
+  are data-driven; invulnerability blink/knockback use the DX-HD damage state.
+- Native death puff (`PART_ENEMY_DESTROYED $02`) then `PART_ITEM_DROP $01`
+  with real heart/rupee/bomb/seed/ore/fairy rewards. Hostile parts use the
+  shared `ObjOracleProjectile` host, native angle animation, wall contract,
+  Link damage and shield deflection.
+- Live checks: sword hits/death and drop rolls in the trace; projectile
+  spawn/wall/contact traces; the user verified rock damage, shield blocking and
+  drop pickup in play.
+
+Known deferred issue: a few static interaction/tile sprites (for example an
+overworld rock and a trigger) show a small mismatched patch/flicker. This is
+not enemy/combat logic; it is suspected OAM/tile composition and is recorded
+for the later presentation pass. Block C.2 (the remaining catalog) is not
+started.
 
 ## 1. Engine and platform
 
@@ -82,7 +113,7 @@ Remaining boundary: NPC dialogue/script dispatch is Block D. Next is **Block C
 | Runtime startup | Done | `--oracle` boots directly into the generated overworld; opt-in `ORACLE_PERF_TRACE=1` timestamps startup/map loads (`docs/PERFORMANCE.md`). |
 | Map metadata (`#oracle-map v1`) | Done | Group/era/kind/room size/grid/room/floor/dungeon/camera; parsed into `Map.OracleInfo`. |
 | Camera policy | Done | DX-HD smooth follow everywhere, including houses; `Map.CameraTarget` only for explicit gameplay/puzzle locks. |
-| DX-HD native alignment | P0.1/P0.2 done; P1.1 partial | `oracleSprite` now uses the native body/draw/shadow/collision stack with a feet anchor. Torches use `ObjOracleTorch`/`ILamp` + `ObjRoomDarkener`; `$08` stays off, `$09` starts on. First native enemy host (`ObjOracleOctorok`) is wired. `AUDIT.md` section 9 / `ARCHITECTURE.md` section 8. |
+| DX-HD native alignment | P0.1/P0.2 done; C.1 actor alignment done | `oracleSprite` uses the native body/draw/shadow/collision stack with a feet anchor. `ObjOracleEnemy` now uses the same feet anchor and native body masks. Torches use `ObjOracleTorch`/`ILamp` + `ObjRoomDarkener`; `$08` stays off, `$09` starts on. `AUDIT.md` sections 9-10 / `ARCHITECTURE.md` section 8. |
 | Multiplatform (Linux/macOS/OpenGL/Vulkan/DX12) | Blocked | Upstream v2.0.6 is WindowsDX-only; sources not in the repository. See `PLATFORM.md`. |
 | Legacy LA cleanup | Not started | Policy in `CLEANUP.md`; LA data still backs the fallback boot/menu. |
 
@@ -115,10 +146,10 @@ Remaining boundary: NPC dialogue/script dispatch is Block D. Next is **Block C
 | Room lifecycle (`OracleRoomRuntime`) | Done (first pass) | `MapTransitionSystem.MapLoading` (before objects) and `MapLoaded` (after Link); continuous stitched-map room tracking; `OracleRoomEntryEffects` parses `roomSpecificCode.s`. |
 | Room presentation (no pop-in) | Done (first pass) | Entry-gated actors are presented for the edge Link would cross, including neighbours; scripts start only on the real crossing; completed one-shot guards suppress the actor immediately. ADR-037. |
 | Story-state visibility | Done (first pass) | One `OracleVisibilityEvaluator` reads global flags, room-state bits and source-cited rules keyed by `(id,subid,var03)`. Pre-intro `$6b:$01` audience and post-intro `$5d:$02` animals are sequential states, not cross-room exclusions. `--intro-done` selects the later state. |
-| Enemy atlas / Octorok | Hosted (first species) | `enemyData`, `enemyAnimations`, `enemyOamData` and `partData` compose into `oracle_ages_enemies.*`; `$09:00..02` export four cardinal poses and PART18. `ObjOracleOctorok` uses native body/AI/hittable/damage/pushable/shadow, native `octorok.s` timing, room-gated projectiles, sword damage, knockback and death. Other species remain presentation-only; see `ENEMY_MAPPING.md`. |
+| Enemy atlas / brains | C.1 surface fauna | `enemyData`, `enemyAnimations`, `enemyOamData` and `partData` compose into `oracle_ages_enemies.*`. `ObjOracleEnemy` is the generic host; `IOracleActorBrain` + registry provide Octorok, both Moblins, Leever, Tektite, Zol and Peahat. Combat, death, drops and hostile parts are catalog-driven. Remaining species use `OracleWanderBrain` until C.2. |
 | Script engine (`CutsceneCommandCatalog`/Runner) | Partial | Typed command stream + manifest and source-cited `(interaction, subid)` bindings; native counter1/counter2 order, callstack, jump/gravity and Ralph helpers. Verified `$37:$0d` (flag `$40`, delete) and `$3a:$0d` (flag `$41`, jump, move, delete). Text is deliberately skipped; `setanimation` records the index but the atlas still carries only the default animation; audio pending. |
 | Game profile (`OracleGameProfile`) | Partial | Ages/Seasons flags (`.ifdef`-aware), portal policy, overworld groups, map naming and `--game`; Seasons content generation is still pending. |
-| Enemy/part/item placements | Partial | Native object streams emit typed placements (1,199 rows across groups 0-5 for Ages), including condition/room-flag gates and random-enemy marking. The first supported rows now emit `oracleOctorok` with imported stats, cardinal frames and PART18 data; unsupported rows stay presentation-only. |
+| Enemy/part/item placements | Done for C.1 scope | Native object streams emit typed placements (2,236 unique rows), including condition/room-flag gates and random-enemy marking. All rows with stats emit `oracleEnemy`; C.1 species run brains, remaining species use the fallback brain. Parts/items use `oraclePart`/`oracleItem`. |
 | Interaction behaviour table | Done | Typed, sorted TSV + manifest (`Data/Map Objects/oracle_<game>_interaction_behaviors.*`), emitted from `InteractionBehaviors`. |
 | Script command tables | Done (first family) | `Data/Maps/Scripts/oracle_<game>_scripts.*` and `oracle_<game>_script_bindings.*`; deterministic, sorted, with source hashes and completed-flag guards. Generated TSV/JSON are gitignored; manifests are committed. |
 | Dungeon floor layouts | Partial | `dungeonData.s` + `dungeonLayouts.s` parsed into typed tables; `dungeons --dungeon N` builds all rooms of a dungeon (dungeon `$05` has 45 rooms/2 floors). Same-floor edge connections use room properties; stairs/fall routing and large rooms remain pending. |

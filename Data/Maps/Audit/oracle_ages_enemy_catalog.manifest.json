@@ -3,7 +3,7 @@
   "format": 1,
   "entry": "enemy_catalog",
   "game": "ages",
-  "rows": 123,
+  "rows": 143,
   "inputs": [
     {
       "path": "data/ages/enemyData.s",
@@ -25,7 +25,7 @@
   "outputs": [
     {
       "path": "../../Data/Maps/Audit/oracle_ages_enemy_catalog.tsv",
-      "sha256": "776f99be08b51fde9f1ca03be0b8407bef4914526e2ca1c21a24e8a6c2bf3b7b"
+      "sha256": "17ea109c847cb7a9529bb7513f0e3eeb91013399b312888659f7c486f0faedec"
     }
   ]
 }

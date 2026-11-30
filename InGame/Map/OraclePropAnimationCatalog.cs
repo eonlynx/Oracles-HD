@@ -16,14 +16,18 @@ namespace ProjectZ.InGame.Map
         public sealed record AnimationSet(
             string[] FrameIds, int[] Durations, Vector2 Offset, int LoopStart);
 
-        private static Dictionary<int, AnimationSet>? _parts;
+        private static Dictionary<int, Dictionary<int, AnimationSet>>? _partAnimations;
         private static Dictionary<int, AnimationSet>? _items;
         private static bool _loaded;
 
-        public static bool TryGetPart(int id, out AnimationSet set)
+        public static bool TryGetPart(int id, out AnimationSet set) =>
+            TryGetPartAnimation(id, 0, out set);
+
+        public static bool TryGetPartAnimation(int id, int animation, out AnimationSet set)
         {
             EnsureLoaded();
-            if (_parts != null && _parts.TryGetValue(id, out set!))
+            if (_partAnimations != null && _partAnimations.TryGetValue(id, out var animations) &&
+                animations.TryGetValue(animation, out set!))
                 return true;
             set = null!;
             return false;
@@ -43,15 +47,15 @@ namespace ProjectZ.InGame.Map
             if (_loaded)
                 return;
             _loaded = true;
-            _parts = Load(Path.Combine(Values.PathMapsFolder, "Audit",
+            _partAnimations = LoadParts(Path.Combine(Values.PathMapsFolder, "Audit",
                 "oracle_ages_part_animations.tsv"));
             _items = LoadTreasures(Path.Combine(Values.PathMapsFolder, "Audit",
                 "oracle_ages_treasure_animations.tsv"));
         }
 
-        private static Dictionary<int, AnimationSet> Load(string path)
+        private static Dictionary<int, Dictionary<int, AnimationSet>> LoadParts(string path)
         {
-            var result = new Dictionary<int, AnimationSet>();
+            var result = new Dictionary<int, Dictionary<int, AnimationSet>>();
             if (!File.Exists(path))
                 return result;
             var lines = File.ReadAllLines(path);
@@ -62,8 +66,6 @@ namespace ProjectZ.InGame.Map
                     continue;
                 var id = ParseHex(cells[0]);
                 var animation = int.Parse(cells[1], CultureInfo.InvariantCulture);
-                if (animation != 0 || result.ContainsKey(id))
-                    continue;
                 var frames = cells[2].Split(',', StringSplitOptions.RemoveEmptyEntries);
                 var durations = Array.ConvertAll(
                     cells[3].Split(',', StringSplitOptions.RemoveEmptyEntries),
@@ -72,7 +74,9 @@ namespace ProjectZ.InGame.Map
                     int.Parse(cells[4], CultureInfo.InvariantCulture),
                     int.Parse(cells[5], CultureInfo.InvariantCulture));
                 var loop = int.Parse(cells[6], CultureInfo.InvariantCulture);
-                result[id] = new AnimationSet(frames, durations, offset, loop);
+                if (!result.TryGetValue(id, out var animations))
+                    result[id] = animations = new Dictionary<int, AnimationSet>();
+                animations[animation] = new AnimationSet(frames, durations, offset, loop);
             }
             return result;
         }

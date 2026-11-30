@@ -1,0 +1,19 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "entry": "spawn_tiles",
+  "game": "ages",
+  "rows": 63,
+  "inputs": [
+    {
+      "path": "data/ages/tile_properties/enemyUnspawnableTiles.s",
+      "sha256": "4e4b783b2b04d41f23f326bac902fe3e521461263fa017b715bc11d515869491"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "Data/Maps/Audit/oracle_ages_spawn_tiles.tsv",
+      "sha256": "b4b4451003d771a2f614f4903be27056dd35fb7883eb0648f4f1bece87513d5f"
+    }
+  ]
+}

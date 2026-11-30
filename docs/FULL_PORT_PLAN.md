@@ -587,6 +587,13 @@ Acceptance:
 
 **Goal:** all enemies, minibosses, bosses, parts and drops behave like Ages.
 
+**Hito C.1 status (2026-11-30): complete.** Generic `IOracleActorBrain`
+registry, native RNG/placement, combat/damage/knockback/death, native drops,
+hostile parts and the surface brains (Octorok, both Moblins, Leever, Tektite,
+Zol, Peahat) are implemented. `docs/AUDIT.md` section 10 records the body/
+anchor/Y-sort audit and the one deferred static interaction-patch issue. C.2
+(rest of the catalog) is not started.
+
 Tasks:
 
 - C1 port `ooa-godot` species classes in families (ground, flyer, ranged,

@@ -19,6 +19,8 @@ namespace ProjectZ.InGame.Things
         private readonly byte[][] _roomFlags = new byte[GroupCount][];
 
         public int RoomStateModifier { get; private set; }
+        public readonly int[] SeedCounts = new int[5];
+        public int OreChunks;
         public int Group { get; private set; } = -1;
         public int Room { get; private set; } = -1;
         public int EntryDirection { get; private set; } = -1;
@@ -53,6 +55,8 @@ namespace ProjectZ.InGame.Things
             PendingRoomFlags = -1;
             DisabledObjects = 0;
             IsLinkedGame = false;
+            Array.Clear(SeedCounts, 0, SeedCounts.Length);
+            OreChunks = 0;
 
             if (introFlag is >= 0 and < GlobalFlagCount)
                 _globalFlags[introFlag] = true;

@@ -5,7 +5,8 @@ namespace Oracles.Tools.AssetBuilder;
 
 public readonly record struct EnemyStats(
     int Id, int SubId, int RadiusY, int RadiusX,
-    int Damage, int Health, int Speed, int CounterMask, string Source);
+    int Damage, int Health, int Speed, int CounterMask,
+    int CollisionMode, string Source);
 
 public readonly record struct PartStats(
     int Id, int GfxHeader, int RadiusY, int RadiusX, int Damage,
@@ -65,8 +66,7 @@ public sealed class EnemyStatsTable
                 pendingSubid = "";
                 continue;
             }
-            if (line.StartsWith("enemy0", StringComparison.Ordinal) &&
-                line.EndsWith("SubidData:", StringComparison.Ordinal))
+            if (Regex.IsMatch(line, @"^enemy[0-9a-fA-F]+SubidData:$"))
             {
                 section = "subid";
                 pendingSubid = line[..^1];
@@ -132,6 +132,7 @@ public sealed class EnemyStatsTable
                 : extra.RawDamage / 2;
             _stats[(0x09, subid)] = new EnemyStats(0x09, subid, extra.RadiusY,
                 extra.RadiusX, damage, extra.Health, speed, counterMask,
+                CollisionModeFor(0x09),
                 "enemyData.s:enemy09SubidData; extraEnemyData.s; octorok.s:@counter1Ranges");
         }
 
@@ -151,6 +152,7 @@ public sealed class EnemyStatsTable
                     : extra.RawDamage / 2;
                 _stats[(id, subid)] = new EnemyStats(id, subid, extra.RadiusY,
                     extra.RadiusX, damage, extra.Health, 0, 0,
+                    CollisionModeFor(id),
                     "enemyData.s; extraEnemyData.s");
             }
         }
@@ -161,6 +163,9 @@ public sealed class EnemyStatsTable
     public bool TryGet(int id, int subId, out EnemyStats stats) =>
         _stats.TryGetValue((id, subId), out stats);
 
+    private int CollisionModeFor(int id) =>
+        _enemies.TryGetValue(id, out var row) ? row.Collision & 0x7f : 0;
+
     public int SubidCount(int id)
     {
         if (!_enemies.TryGetValue(id, out var row) || row.SubidTable == null ||
@@ -170,9 +175,12 @@ public sealed class EnemyStatsTable
     }
 
     public IReadOnlyCollection<int> EnemyIds => _enemies.Keys;
+    public IReadOnlyCollection<EnemyStats> All => _stats.Values;
 
     public bool TryGetPart(int id, out PartStats stats) =>
         _parts.TryGetValue(id, out stats);
+
+    public IReadOnlyCollection<PartStats> AllParts => _parts.Values;
 
     private void ParseParts(OracleRepo repo)
     {
@@ -266,11 +274,11 @@ public sealed class EnemyStatsTable
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, $"oracle_{repo.Game}_enemy_stats.tsv");
         var builder = new System.Text.StringBuilder();
-        builder.Append("id\tsubid\tradius_y\tradius_x\tdamage\thealth\tspeed\tcounter_mask\tsource\n");
+        builder.Append("id\tsubid\tradius_y\tradius_x\tdamage\thealth\tspeed\tcounter_mask\tcollision_mode\tsource\n");
         foreach (var stats in _stats.Values.OrderBy(value => value.Id).ThenBy(value => value.SubId))
             builder.Append($"0x{stats.Id:x2}\t0x{stats.SubId:x2}\t{stats.RadiusY}\t")
                 .Append($"{stats.RadiusX}\t{stats.Damage}\t{stats.Health}\t{stats.Speed}\t")
-                .Append($"{stats.CounterMask}\t{stats.Source}\n");
+                .Append($"{stats.CounterMask}\t0x{stats.CollisionMode:x2}\t{stats.Source}\n");
         File.WriteAllText(path, builder.ToString(), new System.Text.UTF8Encoding(false));
 
         var manifest = new

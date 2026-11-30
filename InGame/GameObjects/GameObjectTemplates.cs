@@ -229,7 +229,7 @@ namespace ProjectZ.InGame.GameObjects
             ObjectTemplates.Add("oracleTimePortal", new GameObjectTemplate(typeof(ObjOracleTimePortal), new object[] { "", "", 0, 0, Values.LayerPlayer, 0, 0 }));
             ObjectTemplates.Add("oracleTorch", new GameObjectTemplate(typeof(ObjOracleTorch), new object[] { false }));
             ObjectTemplates.Add("oracleOctorok", new GameObjectTemplate(typeof(ObjOracleOctorok), new object[] { "", "", 0, 0, 0, 2, 1, 0x14, 7, "", "", 0, 0, 0x50, 2, 0x50, "" }));
-            ObjectTemplates.Add("oracleEnemy", new GameObjectTemplate(typeof(ObjOracleEnemy), new object[] { 0, 0, 1, 1, 6, 6, 0, 0, 0, 0, 0 }));
+            ObjectTemplates.Add("oracleEnemy", new GameObjectTemplate(typeof(ObjOracleEnemy), new object[] { 0, 0, 1, 1, 6, 6, 0, 0, 0, 0, 0, 0 }));
             ObjectTemplates.Add("oraclePart", new GameObjectTemplate(typeof(ObjOracleProp), new object[] { 0, 0 }));
             ObjectTemplates.Add("oracleItem", new GameObjectTemplate(typeof(ObjOracleProp), new object[] { 1, 0 }));
 

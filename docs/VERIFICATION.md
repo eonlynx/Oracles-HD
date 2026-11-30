@@ -65,11 +65,12 @@ Expected output:
 ```text
 OracleAssetBuilder: ages Block A catalogs
   source pins ...
-  enemy rows  123
+  enemy rows  143
   placements  2236 rows
   system data 29 tables
+  combat data 164 behaviors, 168 drop rows, 3072 collision cells, 63 spawn rules
   room events 995 rows
-  animations  enemy 535, part 285, item 12, interaction 5017
+  animations  enemy 535, part 285, item 12, interaction 5901
   text ids    2824
   script ops  125 opcodes, 110 macros
 ```
@@ -276,8 +277,62 @@ Checks confirmed:
   is 2048x4096).
 
 Known remaining Block B/B-D boundary: pressing interact does not open a
-dialogue yet because script/text dispatch is Block D. Random enemies still use
-the nearest-walkable fallback until Block C's native 256-draw RNG.
+dialogue yet because script/text dispatch is Block D.
+
+### 4.3 Block C.1 combat verification (2026-11-30)
+
+The C.1 surface-fauna slice uses the generic host/brain split:
+
+```powershell
+dotnet build -c Debug
+dotnet run --project Tools/OracleAssetBuilder -- blocka --game ages
+```
+
+Expected additions to the Block A output:
+
+```text
+enemy rows  143
+combat data 164 behaviors, 168 drop rows, 3072 collision cells, 63 spawn rules
+```
+
+Combat trace (deterministic frozen target; `--equip` is the existing
+development entry equipment, not a new gameplay rule):
+
+```powershell
+$env:ORACLE_SCRIPT_TRACE = '1'
+Oracles-HD.exe oracle --game ages --map oracle_ages_g0_overworld.map `
+  --pos 728,872 --entry 0 --freeze-enemies --equip sword2 --equip shield
+```
+
+Observed in `c1hit3` / `c1hit4` / `c1audit`:
+
+- `dev equip sword2 slot 0 sword level 2` and `dev equip shield slot 1`;
+- `octorok hit Sword2 native-item $04 effect $08 lives 2 -> 0`;
+- `octorok died at ...` then `oracle-drop enemy $09: no drop` (the roll is
+  present; the selected set happened to be empty for this seed);
+- hostile parts log `oracle-projectile part $18 anim 0 ...` and
+  `oracle-projectile delete $18 wall ...` when they hit terrain;
+- the same host was manually checked for rock contact damage, shield blocking
+  and pickup in play.
+
+Physics/render contract after the audit (`docs/AUDIT.md` section 10):
+
+- `ObjOracleEnemy.EntityPosition` is the feet anchor; body/hittable/damage/
+  pushable boxes sit above it, matching `EnemyOctorok`/`EnemyMoblin`.
+- `BodyComponent` uses the native `Normal | Enemy` masks plus `Player` where
+  the source actor has it, `AvoidTypes = Hole | NPCWall`, and the native
+  `IgnoreInsideCollision` default. Knockback goes through `SystemBody`, not a
+  direct position write.
+- Hostile parts use `Values.LayerPlayer`, not `LayerTop`, so they Y-sort with
+  enemies; rock wall response is `delete` from `octorokProjectile.s`.
+- Random placement uses the 256-draw permutation plus a full body-footprint
+  `Map.IsSolid` check, so a random enemy cannot start inside a tree/rock/NPC
+  collider.
+
+Known deferred presentation issue: a static interaction/tile sprite can show a
+small mismatched patch/flicker (overworld rock and trigger were observed). This
+is not combat/AI and is deferred to the presentation pass; see
+`docs/AUDIT.md` section 10.3.
 
 ### Screenshot harness
 

@@ -27,6 +27,7 @@ public static class BlockACatalogs
         var systems = WriteSystemTables(repo, mapsOutDir);
         var roomEffects = WriteRoomEffects(repo, mapsOutDir);
         new EnemyStatsTable(repo).WritePartTable(repo, mapsOutDir);
+        var combat = CombatCatalogs.Build(repo, mapsOutDir);
         var animations = BulkAnimationAtlas.Build(repo, mapsOutDir);
         var treasures = TreasureAtlas.Build(repo, new InteractionSprites(repo),
             Path.Combine(mapsOutDir, "Audit"), EntityAtlas.ResolveMapObjectsDir(mapsOutDir));
@@ -36,6 +37,8 @@ public static class BlockACatalogs
         Console.WriteLine($"  enemy rows  {enemies}");
         Console.WriteLine($"  placements  {placements} rows");
         Console.WriteLine($"  system data {systems} tables");
+        Console.WriteLine($"  combat data {combat.Behaviors} behaviors, {combat.Drops} drop rows, " +
+                          $"{combat.Collisions} collision cells, {combat.SpawnTiles} spawn rules");
         Console.WriteLine($"  room events {roomEffects} rows");
         Console.WriteLine($"  animations  enemy {animations.Enemies}, part {animations.Parts}, " +
                           $"item {animations.Items}, interaction {animations.Interactions}");

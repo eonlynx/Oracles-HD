@@ -42,7 +42,12 @@ public sealed class AnimationComposer
 
         var slots = new int[4];
         for (var i = 0; i < 4; i++)
-            slots[i] = (mappings[metatile * 8 + i] + 0x80) & 0xFF;
+        {
+            var tile = mappings[metatile * 8 + i];
+            var attributes = mappings[metatile * 8 + 4 + i];
+            var bank = (attributes & 0x08) != 0 ? 1 : 0;
+            slots[i] = TilesetRenderer.SlotFor(tile, bank);
+        }
 
         var tracks = data.Tracks.Where(track => Affects(track, slots)).Select(track => new TrackState(track)).ToList();
         if (tracks.Count == 0)

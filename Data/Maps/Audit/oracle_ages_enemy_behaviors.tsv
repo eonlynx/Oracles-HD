@@ -1,0 +1,165 @@
+id	subid	family	collision_mode	speed	counter_mask	drop_byte	params	source
+0x00	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x01	0x00	wander	8	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x02	0x00	wander	106	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x03	0x00	wander	10	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x04	0x00	wander	11	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x05	0x00	wander	12	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x06	0x00	wander	13	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x07	0x00	wander	14	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x08	0x00	wander	15	20	0	0xa6		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x09	0x00	octorok	16	20	7	0x8e	16,32,30,45,60,75,45,60,75,90,25,33,41,49	octorok.s:counter1Ranges/counter1Values/walkCounterValues/state0b; enemyData.s; treasureAndDrops.s:itemDropTables
+0x09	0x01	octorok	16	30	7	0x8e	16,32,30,45,60,75,45,60,75,90,25,33,41,49	octorok.s:counter1Ranges/counter1Values/walkCounterValues/state0b; enemyData.s; treasureAndDrops.s:itemDropTables
+0x09	0x02	octorok	16	20	3	0x8e	16,32,30,45,60,75,45,60,75,90,25,33,41,49	octorok.s:counter1Ranges/counter1Values/walkCounterValues/state0b; enemyData.s; treasureAndDrops.s:itemDropTables
+0x09	0x03	octorok	16	30	3	0x8e	16,32,30,45,60,75,45,60,75,90,25,33,41,49	octorok.s:counter1Ranges/counter1Values/walkCounterValues/state0b; enemyData.s; treasureAndDrops.s:itemDropTables
+0x09	0x04	octorok	16	20	1	0x8e	16,32,30,45,60,75,45,60,75,90,25,33,41,49	octorok.s:counter1Ranges/counter1Values/walkCounterValues/state0b; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0a	0x00	boomerangMoblin	17	20	0	0x86	48,64,80,96,8,33	boomerangMoblin.s:@counterVals/state9/state8; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0a	0x01	boomerangMoblin	17	20	0	0x86	48,64,80,96,8,33	boomerangMoblin.s:@counterVals/state9/state8; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0b	0x00	leever	16	20	0	0xc1	16,48,80,112,56,112,5,119,6,208,192,176,176,3,4,5,5,48,64,80,80,253,252,251,251	leever.s:@counter1Vals/@setRandomHighCounter1/@linkRelativeOffsets; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0b	0x01	leever	16	20	0	0xc1	16,48,80,112,56,112,5,119,6,208,192,176,176,3,4,5,5,48,64,80,80,253,252,251,251	leever.s:@counter1Vals/@setRandomHighCounter1/@linkRelativeOffsets; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0b	0x02	leever	16	25	0	0xc1	16,48,80,112,56,112,5,119,6,208,192,176,176,3,4,5,5,48,64,80,80,253,252,251,251	leever.s:@counter1Vals/@setRandomHighCounter1/@linkRelativeOffsets; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0c	0x00	arrowMoblin	17	20	0	0xac	8,48,63,26	moblinsAndShroudedStalfos.s:moblin_state_8/9; arrowDarknut.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0c	0x01	arrowMoblin	17	20	0	0xac	8,48,63,26	moblinsAndShroudedStalfos.s:moblin_state_8/9; arrowDarknut.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0c	0x02	arrowMoblin	17	20	0	0xac	8,48,63,26	moblinsAndShroudedStalfos.s:moblin_state_8/9; arrowDarknut.s; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0d	0x00	wander	18	20	0	0x86		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0d	0x01	wander	18	20	0	0x86		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0d	0x02	wander	18	20	0	0x86		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0e	0x00	wander	19	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0e	0x01	wander	19	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0e	0x02	wander	19	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0e	0x03	wander	19	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0e	0x04	wander	19	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0e	0x05	wander	19	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x0f	0x00	wander	16	20	0	0x85		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x10	0x00	wander	20	20	0	0x81		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x11	0x00	wander	21	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x12	0x00	wander	22	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x13	0x00	wander	23	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x14	0x00	wander	24	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x15	0x00	wander	25	20	0	0xc0		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x16	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x17	0x00	wander	26	20	0	0x60		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x17	0x01	wander	26	20	0	0x60		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x17	0x02	wander	26	20	0	0x60		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x18	0x00	wander	27	20	0	0xa5		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x19	0x00	wander	28	20	0	0xee		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x1a	0x00	wander	16	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x1b	0x00	wander	16	20	0	0xcb		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x1c	0x00	wander	29	20	0	0x80		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x1d	0x00	wander	2	20	0	0xc7		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x1e	0x00	wander	4	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x1f	0x00	wander	31	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x20	0x00	wander	17	20	0	0xac		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x21	0x00	wander	32	20	0	0x88		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x22	0x00	wander	17	20	0	0x47		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x23	0x00	wander	33	20	0	0xa4		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x24	0x00	wander	34	20	0	0x42		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x25	0x00	wander	35	20	0	0xc2		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x26	0x00	wander	36	20	0	0x47		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x27	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x28	0x00	wander	37	20	0	0xae		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x29	0x00	wander	4	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x2a	0x00	wander	38	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x2a	0x01	wander	38	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x2a	0x02	wander	38	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x2a	0x03	wander	38	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x2b	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x2c	0x00	wander	20	20	0	0x60		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x2d	0x00	wander	15	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x2e	0x00	wander	39	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x2f	0x00	wander	40	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x30	0x00	tektite	17	50	0	0x81	90,45,127,24,65194,14,65152,12	tektite.s:state0/state8/stateA/@smallLeap/@bigLeap; enemyData.s; treasureAndDrops.s:itemDropTables
+0x30	0x01	tektite	17	50	0	0x81	90,45,127,24,65194,14,65152,12	tektite.s:state0/state8/stateA/@smallLeap/@bigLeap; enemyData.s; treasureAndDrops.s:itemDropTables
+0x31	0x00	wander	16	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x31	0x01	wander	16	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x31	0x02	wander	16	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x31	0x03	wander	16	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x32	0x00	wander	31	20	0	0xae		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x33	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x34	0x00	zol	41	30	0	0xff	48,4,40,24,16,24,32,24,18,20,30,20,40,512,40	zol.s:subid00/subid01 state tables; enemyData.s; treasureAndDrops.s:itemDropTables
+0x34	0x01	zol	41	30	0	0xff	48,4,40,24,16,24,32,24,18,20,30,20,40,512,40	zol.s:subid00/subid01 state tables; enemyData.s; treasureAndDrops.s:itemDropTables
+0x35	0x00	wander	37	20	0	0xae		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x36	0x00	wander	42	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x37	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x38	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x39	0x00	wander	43	20	0	0x61		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3a	0x00	wander	20	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3b	0x00	wander	44	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3c	0x00	wander	45	20	0	0x60		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3c	0x01	wander	45	20	0	0x60		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3d	0x00	wander	17	20	0	0xaa		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3d	0x01	wander	17	20	0	0xaa		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3e	0x00	peahat	88	20	0	0xa2	127,180,180,210,210,240,240,0,0,128,192,192,192,128,128,64,64,32,32,255,255,255,0,0,1,3,7	peahat.s:state8/9/A/B/@speedVals/@animFrequencies; enemyData.s; treasureAndDrops.s:itemDropTables
+0x3f	0x00	wander	47	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x40	0x00	wander	48	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x40	0x01	wander	48	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x40	0x02	wander	48	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x41	0x00	wander	49	20	0	0x6d		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x42	0x00	wander	50	20	0	0x85		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x43	0x00	wander	51	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x44	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x45	0x00	wander	52	20	0	0x8d		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x46	0x00	wander	0	20	0	0x82		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x47	0x00	wander	110	20	0	0xa0		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x48	0x00	wander	32	20	0	0x87		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x48	0x01	wander	32	20	0	0x87		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x48	0x02	wander	32	20	0	0x87		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x49	0x00	wander	17	20	0	0x88		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x4a	0x00	wander	54	20	0	0xac		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x4a	0x01	wander	54	20	0	0xac		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x4b	0x00	wander	55	20	0	0xa0		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x4c	0x00	wander	49	20	0	0x64		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x4d	0x00	wander	56	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x4e	0x00	wander	57	20	0	0x27		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x4f	0x00	wander	58	20	0	0xcb		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x50	0x00	wander	0	20	0	0xa5		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x51	0x00	wander	59	20	0	0x8c		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x52	0x00	wander	60	20	0	0x67		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x53	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x54	0x00	wander	90	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x55	0x00	wander	62	20	0	0x8e		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x56	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x57	0x00	wander	63	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x58	0x00	wander	64	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x59	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x5a	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x5b	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x5c	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x5d	0x00	wander	14	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x5e	0x00	wander	65	20	0	0xa2		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x5f	0x00	wander	66	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x60	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x61	0x00	wander	67	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x62	0x00	wander	16	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x63	0x00	wander	2	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x64	0x00	wander	57	20	0	0xe0		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x65	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x66	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x67	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x68	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x69	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x6a	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x6b	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x6c	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x6d	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x6e	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x6f	0x00	wander	0	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x70	0x00	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x71	0x00	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x72	0x00	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x73	0x00	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x73	0x01	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x73	0x02	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x73	0x03	wander	68	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x74	0x00	wander	69	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x75	0x00	wander	70	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x76	0x00	wander	100	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x77	0x00	wander	72	20	0	0xef		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x78	0x00	wander	73	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x79	0x00	wander	74	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x7a	0x00	wander	75	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x7b	0x00	wander	109	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x7c	0x00	wander	77	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x7d	0x00	wander	78	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x7e	0x00	wander	79	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables
+0x7f	0x00	wander	80	20	0	0xff		fallback brain; species port pending; enemyData.s; treasureAndDrops.s:itemDropTables

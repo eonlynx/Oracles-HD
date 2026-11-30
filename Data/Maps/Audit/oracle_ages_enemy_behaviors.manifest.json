@@ -1,0 +1,47 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "entry": "enemy_behaviors",
+  "game": "ages",
+  "rows": 164,
+  "inputs": [
+    {
+      "path": "data/ages/enemyData.s",
+      "sha256": "a9469bf4248fdb61e5da2a2ef57f2c688d2b67cdbe2979681ddc1511c0747872"
+    },
+    {
+      "path": "object_code/common/enemies/octorok.s",
+      "sha256": "adb49955821bf85397bfd49f0247d3e31c3a79d35777d656530ad0442e415fbc"
+    },
+    {
+      "path": "object_code/common/enemies/boomerangMoblin.s",
+      "sha256": "37e1463ca0db7d929cc8d81dffca03f8c126a07bf0df1623f964b133ed91a21f"
+    },
+    {
+      "path": "object_code/common/enemies/leever.s",
+      "sha256": "a402c2e16a8f58b8c8343e724f61f50acd3017cc60b00e4a32957a2e6768a778"
+    },
+    {
+      "path": "object_code/common/enemies/moblinsAndShroudedStalfos.s",
+      "sha256": "94967b30ef291bcd2761bb197a67fcb86e0fdad8db6129cd06e0ffa4e5f30b11"
+    },
+    {
+      "path": "object_code/common/enemies/tektite.s",
+      "sha256": "dc8cb533aa7d06d3a2dc8667a4bdb04fb4e44b68dfd296ba84ebf1b10778eb45"
+    },
+    {
+      "path": "object_code/common/enemies/peahat.s",
+      "sha256": "75eb60812f59e0186125026da13a81e5756083770a8072a1659e2bfbc7dd7ad0"
+    },
+    {
+      "path": "object_code/common/enemies/zol.s",
+      "sha256": "5ad5c26b581dfffbdb15f77c85f74816a4207867186e123469d6dcbb422e3587"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "Data/Maps/Audit/oracle_ages_enemy_behaviors.tsv",
+      "sha256": "f1ae93e47c0566d59c664006045c130d4e3b59f11f4305068da9ed87c39fcf62"
+    }
+  ]
+}

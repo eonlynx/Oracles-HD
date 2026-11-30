@@ -616,3 +616,70 @@ accept a visual gain that adds an unmeasured full-screen pass per room.
 This section is a **NO-GO gate** for new enemy/dungeon features until P0.1 and
 P0.2 are green. The current Maku palette/tile-change fixes remain valid; they
 are data fixes, not a substitute for native actor/room integration.
+
+## 10. Block C.1 combat/physics/render audit (2026-11-30)
+
+This audit compares `ObjOracleEnemy`, `ObjOracleProjectile` and their bodies
+against the native DX-HD enemy pattern (`EnemyOctorok`, `EnemyMoblin`,
+`EnemyLeever`, `EnemyTektite`) and `SystemBody`/`AiDamageState`/`DrawComponent`.
+It replaces the previous symptom-by-symptom fixes.
+
+### 10.1 Root causes found
+
+1. **Wrong actor anchor.** Native DX-HD enemies put `EntityPosition` at the
+   feet (`posY + 12`/`posY + 16`) and draw the OAM canvas above it. The Oracle
+   host was anchored at the tile centre (`posY + 8`) and then drew the sprite
+   with the atlas offset, so the visual, body, shadow and projectile origin were
+   all shifted by half a tile. This is the common cause of enemies overlapping
+   solids/enemies, knockback appearing to cross walls, and projectiles looking
+   detached from the mouth.
+2. **Body box not aligned to the visual.** The old box was centred on the tile
+   centre. Native enemies use a bottom-anchored box (`-radiusY*2 .. 0`) so
+   terrain collision, player/enemy collision, knockback and shadow all agree.
+3. **`IgnoreInsideCollision=false`.** Native `BodyComponent` defaults to `true`;
+   the Oracle host forced `false`, which changes how an actor already touching
+   a collider is moved. The host now uses the native default.
+4. **Projectile layer.** Hostile parts were forced to `Values.LayerTop`, which
+   bypassed the native Y-sort and drew rocks over enemies/walls. Parts now use
+   `Values.LayerPlayer` and the same centre-based OAM conversion as enemies.
+5. **Projectile wall contract.** `PART_OCTOROK_PROJECTILE` deletes on a solid
+   tile; it does not bounce off walls. Wall response is now part data
+   (`delete`/`bounce`/`return`) instead of a boolean chosen per call site.
+6. **Random placement.** The native 256-draw pass only checks the candidate
+   tile; the map also has object collision (trees/rocks/NPC walls). Placement
+   now checks the enemy body footprint with `Map.IsSolid`, in addition to the
+   tile byte and room bounds.
+
+### 10.2 Native contracts retained
+
+- `CollisionTypes`: `Normal | Enemy` plus `Player` where the source actor has
+  player body collision; `AvoidTypes`: `Hole | NPCWall`; `Bounciness=0.25`,
+  `Drag=0.85` for ground actors.
+- `AiDamageState` remains the owner of damage blink, cooldown, knockback
+  velocity and death timing; `SystemBody` remains the only mover and tile
+  collider.
+- `BodyDrawComponent`/`DrawCSpriteComponent` with `Values.LayerPlayer` remain
+  the only draw paths, so the native draw pool does Y-sorting and shadows.
+- Death puff (`PART_ENEMY_DESTROYED`) and `PART_ITEM_DROP` are parts with their
+  imported animations; no LA explosion/item substitution.
+- Brain logic never moves `EntityPosition` directly; it only sets
+  `Body.VelocityTarget` or a jump velocity, so collision remains in
+  `SystemBody`.
+
+### 10.3 Deferred presentation issue
+
+A static interaction/tile sprite can show a small mismatched patch (observed on
+an overworld rock and a trigger). This is not combat/AI and is not caused by the
+actor body/anchor fixes. It is suspected to be in the shared interaction OAM /
+tile composition path and is deferred to the presentation pass; it must not be
+worked around with object-id exceptions.
+
+### 10.4 Acceptance after this audit
+
+- Enemies collide with terrain and with each other; knockback uses the same
+  body box as walking.
+- Projectiles spawn at the actor's visual centre, Y-sort with actors and follow
+  the native part wall contract.
+- One live check must confirm the three reported failures: enemy-enemy
+  collision, knockback against a solid tile, and projectile depth against an
+  enemy. No further species ports start before that check is green.

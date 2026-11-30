@@ -153,7 +153,7 @@ public sealed class TilesetRenderer
     /// Bank 0 holds $8000-$87ff (128 tiles); the mapping byte's low seven bits
     /// address it.
     /// </summary>
-    private static int SlotFor(int tile, int bank)
+    public static int SlotFor(int tile, int bank)
     {
         return bank == 0 ? tile & 0x7F : (tile + 0x80) & 0xFF;
     }
