@@ -3,21 +3,29 @@
   "format": 1,
   "entry": "enemy_catalog",
   "game": "ages",
-  "rows": 105,
+  "rows": 123,
   "inputs": [
     {
-      "path": "Data/Oracle/ages/objects/common_enemies.tsv",
-      "sha256": "f6345b77801404c558b9984d62130cd7ed8c0be97e1175a618acf735dd3f7b17"
+      "path": "data/ages/enemyData.s",
+      "sha256": "a9469bf4248fdb61e5da2a2ef57f2c688d2b67cdbe2979681ddc1511c0747872"
     },
     {
-      "path": "Data/Oracle/ages/objects/enemy_handler_registry.tsv",
-      "sha256": "ce8c58009a58c8954f09177042e98d486f51902160d1f04f3c96618dbc0ecb6d"
+      "path": "data/enemyCodeTable.s",
+      "sha256": "91ed84174f424618d0c752cc21c450a1479deb2ea372870b080d2e87a0075b1d"
+    },
+    {
+      "path": "data/ages/objectGfxHeaders.s",
+      "sha256": "a47dce00605b0fd78f1defb4f2f36e8758554e98716944754b083a507d178859"
+    },
+    {
+      "path": "data/ages/enemyAnimations.s",
+      "sha256": "a5b15b6f32323471f68506989d1fe47e23d5d443ce5dd3d961378b6e165da9c4"
     }
   ],
   "outputs": [
     {
-      "path": "Data/Maps/Audit/oracle_ages_enemy_catalog.tsv",
-      "sha256": "07e8cd7ef2a425b079f018e1f59a86011be48b4c009c548a3abdcca8d64cf8c3"
+      "path": "../../Data/Maps/Audit/oracle_ages_enemy_catalog.tsv",
+      "sha256": "776f99be08b51fde9f1ca03be0b8407bef4914526e2ca1c21a24e8a6c2bf3b7b"
     }
   ]
 }

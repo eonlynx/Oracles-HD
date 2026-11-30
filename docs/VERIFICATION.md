@@ -51,19 +51,10 @@ section or the `oracleSprite` durations.
 | Enemy atlas | `oracle_ages_enemies.png/.atlas`; Octorok `$09:00..02` four cardinal poses (`d0..d3`) plus PART18 `p18` composed |
 | Enemy/part stats | `Data/Map Objects/oracle_ages_enemy_stats.tsv` and `oracle_ages_part_stats.tsv` (gitignored, regenerated with the atlas); Octorok rows match `enemy09SubidData`/`extraEnemyData.s`, PART18 matches `partData.s:$18` |
 
-### 2.1 Block A bulk catalogs (2026-11-30)
+### 2.1 Block A catalogs (2026-11-30, self-contained)
 
-Prerequisites: MSYS2, WLA-DX 10.6 (the upstream importer downloads it), PowerShell 7
-and the pinned `oracles-disasm`. Generate the upstream pack once:
-
-```powershell
-cd ..\ooa-godot
-$env:OOA_ROM_BUILD_BASH = 'C:\devkitPro\msys2\usr\bin\bash.exe'
-pwsh -NoProfile -File tools\import_oracles.ps1 `
-  -Disassembly ..\oracles-disasm
-```
-
-Then, from the Oracle project:
+No `ooa-godot` pack or PowerShell importer is required. `OracleAssetBuilder`
+reads `external/oracles-disasm` directly:
 
 ```powershell
 dotnet run --project Tools/OracleAssetBuilder -- blocka --game ages
@@ -74,25 +65,27 @@ Expected output:
 ```text
 OracleAssetBuilder: ages Block A catalogs
   source pins ...
-  bulk assets 4081 files, 8670519 bytes
-  enemy rows  105
-  placements  4336 rows
-  system data 211 tables
+  enemy rows  123
+  placements  2236 rows
+  system data 29 tables
   room events 995 rows
-  animations  enemy 218, part 285, item 12, interaction 5017
+  animations  enemy 535, part 285, item 12, interaction 5017
   text ids    2824
   script ops  125 opcodes, 110 macros
 ```
+
+`placements` is the unique spawnable set across groups 0-5. The upstream raw
+stream has 4,336 records because it includes alias groups 6/7 and list
+terminators/headers; spawning those aliases would duplicate objects.
 
 Outputs:
 
 | Artifact | Path | Status |
 |---|---|---|
 | Source pins | `Data/Maps/oracle_ages_source_pins.json` | committed |
-| Bulk pack | `Data/Oracle/ages`, `Data/Oracle/common` | generated, gitignored, 8,670,519 bytes |
-| Enemy catalog | `Data/Maps/Audit/oracle_ages_enemy_catalog.tsv` | generated, manifest committed |
-| Object streams | `Data/Maps/Entities/oracle_ages_object_streams.tsv` | 4,336 native rows |
-| Enemy animations | `Data/Maps/Audit/oracle_ages_enemy_animations.tsv` + atlas | 218 sets |
+| Enemy catalog | `Data/Maps/Audit/oracle_ages_enemy_catalog.tsv` | 123 direct rows |
+| Object streams | `Data/Maps/Entities/oracle_ages_object_streams.tsv` | 2,236 unique placements |
+| Enemy animations | `Data/Maps/Audit/oracle_ages_enemy_animations.tsv` + atlas | 535 sets |
 | Part animations | `Data/Maps/Audit/oracle_ages_part_animations.tsv` + atlas | 285 sets |
 | Item animations | `Data/Maps/Audit/oracle_ages_item_animations.tsv` + atlas | 12 sets |
 | Interaction animations | `Data/Maps/Audit/oracle_ages_interaction_animations.tsv` + atlas | 5,017 sets |
@@ -100,7 +93,7 @@ Outputs:
 | Script commands | `Data/Maps/Scripts/oracle_ages_script_commands.tsv` | 125 opcodes |
 | Script macros | `Data/Maps/Scripts/oracle_ages_script_macros.tsv` | 110 macros |
 | Room effects | `Data/Maps/Audit/oracle_ages_room_effects.tsv` | 995 rows |
-| System tables | `Data/Maps/Audit/oracle_ages_system_tables.tsv` | 211 tables |
+| System tables | `Data/Maps/Audit/oracle_ages_system_tables.tsv` | 29 direct tables/sources |
 
 Determinism check:
 
@@ -135,8 +128,10 @@ Notes:
   placeholder; Block D must apply the room/object palette before rendering.
 - Interactions with no OAM blocks (invisible script/cutscene hosts) are not
   counted as composed animations; missing graphics/tables/opcodes are fatal.
-- The raw bulk pack is generated, not committed. Its upstream manifest hash is
-  in `oracle_ages_bulk_import.manifest.json`.
+- No external data pack is generated or read. `blocka` works with
+  `Data/Oracle` absent; all catalogs come from `external/oracles-disasm`.
+- The direct catalog includes 123 enemy id/subid rows (more than the previous
+  ooa-supported 105 because it keeps additional source subids).
 
 ### 2.2 Performance
 

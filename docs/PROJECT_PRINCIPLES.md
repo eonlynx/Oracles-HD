@@ -18,6 +18,26 @@ Use evidence in this order:
 scripts, inventory, UI). When it conflicts with 1-2, the disassembly wins and the
 conflict is recorded in `DECISIONS.md`.
 
+## Master pipeline rule: one converter (2026-11-30)
+
+There is exactly one production converter:
+
+```
+external/oracles-disasm -> Tools/OracleAssetBuilder (C#) -> Oracles-HD
+```
+
+- No chained pre-converter (`oracles-disasm -> ooa-godot -> Oracles-HD`).
+- The `ooa-godot` importer was used once to accelerate Block A, but it is not
+  part of the architecture and `blocka` must run without its pack or PowerShell
+  scripts.
+- Runtime blocks consume the generated catalogs. Any importer extension or
+  refactor must be implemented directly in `OracleAssetBuilder` in C#, reading
+  `external/oracles-disasm`.
+- `ooa-godot`, `oracles-decomp` and `top` remain reference implementations for
+  behaviour/format comparison, not build steps.
+- A generated pack that requires an external converter is not an acceptable
+  dependency for a clean build.
+
 ## Reference reuse workflow
 
 Before writing a low-level parser, read the existing high-level implementation in

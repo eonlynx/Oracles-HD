@@ -3,7 +3,7 @@
   "format": 1,
   "entry": "enemy_animations",
   "game": "ages",
-  "rows": 218,
+  "rows": 535,
   "inputs": [
     {
       "path": "data/ages/enemyAnimations.s",
@@ -21,15 +21,15 @@
   "outputs": [
     {
       "path": "Data/Maps/Audit/oracle_ages_enemy_animations.tsv",
-      "sha256": "4f132bbb85a544fb7b92a127b26a62db182af279ddd792295b662816815c4936"
+      "sha256": "8af77f1aec483120f1e007729aa4cd93c8d2088ada8b6dedb36d12f1eea5b7d0"
     },
     {
       "path": "Data/Map Objects/oracle_ages_enemy_animations.png",
-      "sha256": "ca6df79a5222f57e387632fbef798cdffc25579d0f83edd6841d6ab6aabc71fa"
+      "sha256": "0ff943b49a640eab9a7a4970180b5de3770ffb3884b78694fb23e97adc0359a4"
     },
     {
       "path": "Data/Map Objects/oracle_ages_enemy_animations.atlas",
-      "sha256": "bc46377f182039d36823510bf8304c4746b572dd41994e18c62dd05649a7effc"
+      "sha256": "1de456ba0889c8fcbd130838895e39d4afe6cbbbe78a95b1f6fcea1b52cd05db"
     }
   ]
 }

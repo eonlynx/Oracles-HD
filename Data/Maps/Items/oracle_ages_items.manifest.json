@@ -1,0 +1,19 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "entry": "items",
+  "game": "ages",
+  "rows": 43,
+  "inputs": [
+    {
+      "path": "data/ages/itemData.s",
+      "sha256": "065c9ff051e9bd44fc430522f74b20ca6d001222de9faaf57b789470d205facd"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "Data/Maps/Items/oracle_ages_items.tsv",
+      "sha256": "abb74107b733382cd321d6673ec6fded5abe3ea8c0717a8d134b6d70d98db132"
+    }
+  ]
+}

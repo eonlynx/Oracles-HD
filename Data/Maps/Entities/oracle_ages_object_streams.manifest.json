@@ -3,17 +3,21 @@
   "format": 1,
   "game": "ages",
   "entry": "object_streams",
-  "rows": 4336,
+  "rows": 2236,
   "inputs": [
     {
-      "path": "../../Data/Oracle/ages/objects/room_object_streams.tsv",
-      "sha256": "6e74ce81dd1258f35cf5392c519893d811e420d2c7ee8ad141c07b3465969021"
+      "path": "objects/ages/mainData.s",
+      "sha256": "d84969f0439dbdc4dfdbb73345c06da6ef8e46dfb0e147c554665a92d850367b"
+    },
+    {
+      "path": "objects/ages/enemyData.s",
+      "sha256": "1ed80d46fd4fafe0d64cbeedf44c8754748b1000b1fbd45633cb2eb37388cb55"
     }
   ],
   "outputs": [
     {
       "path": "../../Data/Maps/Entities/oracle_ages_object_streams.tsv",
-      "sha256": "6e74ce81dd1258f35cf5392c519893d811e420d2c7ee8ad141c07b3465969021"
+      "sha256": "2be55d85975fccc38fb4840883d5fcd9bd26eef3dcdad7367584bdba2a0c1ef2"
     }
   ]
 }

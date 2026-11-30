@@ -3,16 +3,12 @@
   "format": 1,
   "entry": "blocka_coverage",
   "game": "ages",
-  "bulk": {
-    "files": 4081,
-    "bytes": 8670519
-  },
-  "enemy_catalog_rows": 105,
-  "object_stream_rows": 4336,
-  "system_tables": 211,
+  "enemy_catalog_rows": 123,
+  "object_stream_rows": 2236,
+  "system_tables": 29,
   "room_effect_rows": 995,
   "animations": {
-    "enemy": 218,
+    "enemy": 535,
     "part": 285,
     "item": 12,
     "interaction": 5017

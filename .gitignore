@@ -39,6 +39,8 @@ Data/Maps/Entities/oracle_*_object_streams.tsv
 Data/Maps/Text/oracle_*_text.tsv
 Data/Maps/Scripts/oracle_*_script_commands.tsv
 Data/Maps/Scripts/oracle_*_script_macros.tsv
+Data/Maps/Items/oracle_*_items.tsv
+Data/Maps/Systems/oracle_*_seed_trees.tsv
 Data/Maps/Scripts/oracle_*_scripts.tsv
 Data/Maps/Scripts/oracle_*_script_bindings.tsv
 Data/Maps/Entities/oracle_*_entity_placements.tsv

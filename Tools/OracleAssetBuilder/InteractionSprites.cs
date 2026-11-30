@@ -284,6 +284,18 @@ public sealed class InteractionSprites
                graphics.GfxHeader != 0;
     }
 
+    public bool TryGetEnemyGraphicsInfo(int enemyId, int subid,
+        out InteractionGraphics graphics, out string sprite)
+    {
+        sprite = "";
+        if (!TryGetEnemyGraphics(enemyId, subid, out graphics) ||
+            graphics.GfxHeader == 0)
+            return false;
+        if (_gfxHeaders.TryGetValue(graphics.GfxHeader, out var names) && names.Length > 0)
+            sprite = names[0];
+        return true;
+    }
+
     public int EnemySubidCount(int enemyId)
     {
         if (_enemyData.TryGetValue(enemyId, out var row) && row.SubidTable != null &&

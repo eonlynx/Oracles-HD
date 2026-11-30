@@ -482,21 +482,21 @@ The adapter maps Oracle primitives to DX-HD components:
 | text/UI | one Oracle textbox over DX-HD textbox renderer |
 | audio | Oracle APU/PCM sink |
 
-### 5.4 Bulk importer reuse
+### 5.4 Direct importer (single converter)
 
-Do not rewrite 190 importer scripts.
+`OracleAssetBuilder` is the only converter. It reads `external/oracles-disasm`
+directly in C#; no `ooa-godot` pack or PowerShell pre-conversion is a build
+step. The one-time ooa-godot import that bootstrapped Block A is historical and
+must not be reintroduced as a dependency.
 
-1. Run `ooa-godot/tools/import_oracles.ps1` (Ages + common stages) against the
-   pinned disasm, producing `assets/oracle/{common,ages}` TSV/BIN/PNG +
-   manifests.
-2. Add a deterministic transform stage in `OracleAssetBuilder` that reads those
-   contracts and emits DX-HD-native maps/atlases/`.ani`/catalogs. Keep the
-   upstream schema version in our manifest.
-3. Cross-check critical tables against a second decoder (our existing
-   `EnemyStats`/`InteractionSprites`, or `oracles-decomp`/`top` readers).
-4. Fail the build on: missing ID, missing animation, unexplained placement,
+1. Extend the existing C# extractors (`EnemyStats`, `InteractionSprites`,
+   `RoomObjectStreams`, `ScriptImporter`, `TextCatalog`, `OracleDungeons`,
+   `ItemCatalog`, `SeedCatalog`) when a new table is needed.
+2. Cross-check critical tables against `ooa-godot`/`oracles-decomp`/`top` as
+   references, never as runtime inputs.
+3. Fail the build on: missing ID, missing animation, unexplained placement,
    count mismatch, duplicate template, non-deterministic output.
-5. Never copy Godot runtime code. Port pure C# simulation classes behind the
+4. Never copy Godot runtime code. Port pure C# simulation classes behind the
    adapter.
 
 ### 5.5 No parallel systems
@@ -515,12 +515,15 @@ verification commands pass.
 
 ### Block A — Bulk deterministic import
 
-**Status: complete (2026-11-30).** `blocka --game ages` emits 4,081 upstream
-files (8,670,519 bytes), 105 enemy rows, 4,336 object-stream rows, 211 system
-tables, 995 room effects, 218 enemy / 285 part / 12 item / 5,017 interaction
-animation sets, 2,824 text ids and 125 opcodes / 110 macros. The outputs are
-deterministic; manifests are committed and the raw pack is gitignored. Palette
-6/7 frames use a palette-0 placeholder until Block D applies room palettes.
+**Status: complete (2026-11-30), self-contained since `refactor(tools)`.** The
+only converter is `OracleAssetBuilder` reading `external/oracles-disasm`.
+`blocka --game ages` emits 123 direct enemy rows, 2,236 unique spawnable
+placements (4,336 raw upstream records including alias groups and terminators),
+29 direct system tables, 995 room effects, 535 enemy / 285 part / 12 item /
+5,017 interaction animation sets, 2,824 text ids and 125 opcodes / 110 macros.
+The outputs are deterministic; manifests are committed. No ooa-godot pack,
+PowerShell importer or `.ani` file is required. Palette 6/7 frames use a
+palette-0 placeholder until Block D applies room palettes.
 
 **Goal:** all source data, sprites, animations, text, scripts and system tables
 are generated in one pass.

@@ -135,11 +135,41 @@ public sealed class EnemyStatsTable
                 "enemyData.s:enemy09SubidData; extraEnemyData.s; octorok.s:@counter1Ranges");
         }
 
+        // Every enemy row gets its source-cited radius/damage/health. Species
+        // speeds/masks stay 0 until their behaviour table is ported.
+        foreach (var (id, row) in _enemies)
+        {
+            var subidCount = SubidCount(id);
+            for (var subid = 0; subid < subidCount; subid++)
+            {
+                if (_stats.ContainsKey((id, subid)) ||
+                    !TryResolveExtra(id, subid, out var extra) ||
+                    (extra.Health == 0 && extra.RadiusX == 0 && extra.RadiusY == 0))
+                    continue;
+                var damage = extra.RawDamage >= 0x80
+                    ? (0x100 - extra.RawDamage) / 2
+                    : extra.RawDamage / 2;
+                _stats[(id, subid)] = new EnemyStats(id, subid, extra.RadiusY,
+                    extra.RadiusX, damage, extra.Health, 0, 0,
+                    "enemyData.s; extraEnemyData.s");
+            }
+        }
+
         ParseParts(repo);
     }
 
     public bool TryGet(int id, int subId, out EnemyStats stats) =>
         _stats.TryGetValue((id, subId), out stats);
+
+    public int SubidCount(int id)
+    {
+        if (!_enemies.TryGetValue(id, out var row) || row.SubidTable == null ||
+            !_subids.TryGetValue(row.SubidTable, out var rows) || rows.Count == 0)
+            return 1;
+        return rows.Count;
+    }
+
+    public IReadOnlyCollection<int> EnemyIds => _enemies.Keys;
 
     public bool TryGetPart(int id, out PartStats stats) =>
         _parts.TryGetValue(id, out stats);

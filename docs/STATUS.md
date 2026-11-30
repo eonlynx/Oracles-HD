@@ -34,23 +34,23 @@ version:
 
 | Catalog | Rows |
 |---|---:|
-| Upstream bulk pack | 4,081 files / 8,670,519 bytes |
-| Enemy catalog | 105 |
-| Native object streams | 4,336 |
-| System tables | 211 |
+| Enemy catalog | 123 |
+| Unique spawnable placements | 2,236 (4,336 raw records incl. aliases/terminators) |
+| Direct system tables | 29 |
 | Room effects | 995 |
-| Enemy animation sets | 218 |
+| Enemy animation sets | 535 |
 | Part animation sets | 285 |
 | Item animation sets | 12 |
 | Interaction animation sets | 5,017 |
 | Text IDs | 2,824 |
 | Script opcodes / macros | 125 / 110 |
 
-The raw pack is `Data/Oracle/` (gitignored); source pins, catalogs, coverage
-and SHA-256 manifests are committed. No `.ani` files are generated. Palette 6/7
-frames use a deterministic palette-0 placeholder until Block D applies the
-room palette. `ENEMY_MAPPING.md` remains the per-ID classification;
-`FULL_PORT_PLAN.md` supersedes older coverage counts where they disagree.
+`blocka` is self-contained: it reads only `external/oracles-disasm` and works
+with `Data/Oracle` absent. Source pins, catalogs, coverage and SHA-256 manifests
+are committed. No `.ani` files are generated. Palette 6/7 frames use a
+deterministic palette-0 placeholder until Block D applies the room palette.
+`ENEMY_MAPPING.md` remains the per-ID classification; `FULL_PORT_PLAN.md`
+supersedes older coverage counts where they disagree.
 
 The next gate is **Block B (generic adapter + complete spawn)**, not Block A.
 

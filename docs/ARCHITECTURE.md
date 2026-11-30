@@ -279,10 +279,10 @@ The detailed gap analysis, block plan and acceptance gates are in
 ### 9.1 Data flow
 
 ```
-oracles-disasm / oracles-decomp / ooa-godot / top
+external/oracles-disasm
         |
         v
-bulk import (ooa-godot tools + OracleAssetBuilder)
+Tools/OracleAssetBuilder (the only converter, C#)
         |
         v
 versioned Oracle catalogs (entities, animations, scripts, text, save, systems)
@@ -296,8 +296,11 @@ DX-HD GameObjects/components (one engine)
 
 The importer is offline and deterministic. The runtime never reads assembly,
 ROM bytes or Godot nodes. `oracles-disasm` is authoritative for data/assets/
-text/rooms/scripts; `oracles-decomp` for routine logic; `top` for formats and
-EU/JP extraction; `ooa-godot` as the working reconstruction and importer.
+text/rooms/scripts; `oracles-decomp` and `top` are reference implementations for
+behaviour/format comparison. `ooa-godot` was a one-time accelerator for the
+Block A import and is **not** a build step or a second converter; `blocka` runs
+without its pack or PowerShell scripts. See the master pipeline rule in
+`PROJECT_PRINCIPLES.md`.
 
 ### 9.2 Adapter seam
 

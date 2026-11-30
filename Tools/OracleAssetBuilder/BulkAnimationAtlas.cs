@@ -42,8 +42,6 @@ public static class BulkAnimationAtlas
         var catalog = new StringBuilder();
         catalog.Append("id\tsubid\tanimation\tframes\tdurations\toffset_x\toffset_y\tloop\tsource\n");
         var rows = 0;
-        var implemented = ReadImplementedEnemies(
-            Path.Combine(catalogDir, $"oracle_{repo.Game}_enemy_catalog.tsv"));
         for (var id = 0; id <= 0x7f; id++)
         {
             var animationCount = sprites.EnemyAnimationCount(id);
@@ -52,8 +50,7 @@ public static class BulkAnimationAtlas
             var subidCount = sprites.EnemySubidCount(id);
             for (var subid = 0; subid < subidCount; subid++)
             {
-                if (!implemented.Contains((id, subid)) ||
-                    !sprites.EnemyHasGraphics(id, subid))
+                if (!sprites.EnemyHasGraphics(id, subid))
                     continue;
                 for (var animation = 0; animation < animationCount; animation++)
                 {
@@ -75,41 +72,6 @@ public static class BulkAnimationAtlas
             Path.Combine(repo.DataDir, "enemyAnimations.s"),
             Path.Combine(repo.DataDir, "enemyOamData.s"),
             Path.Combine(repo.DataDir, "enemyData.s"));
-    }
-
-    private static HashSet<(int Id, int SubId)> ReadImplementedEnemies(string path)
-    {
-        var result = new HashSet<(int, int)>();
-        if (!File.Exists(path))
-            throw new FileNotFoundException($"enemy catalog missing: {path}");
-        var lines = File.ReadAllLines(path);
-        var header = lines[0].Split('\t');
-        var idColumn = Array.IndexOf(header, "id");
-        var subidColumn = Array.IndexOf(header, "subid");
-        var handlerColumn = Array.IndexOf(header, "handler");
-        for (var i = 1; i < lines.Length; i++)
-        {
-            var cells = lines[i].Split('\t');
-            if (cells.Length <= Math.Max(idColumn, Math.Max(subidColumn, handlerColumn)))
-                continue;
-            if (string.IsNullOrWhiteSpace(cells[handlerColumn]))
-                continue;
-            result.Add((ParseHex(cells[idColumn]), ParseHex(cells[subidColumn])));
-        }
-        if (result.Count == 0)
-            throw new InvalidDataException($"{path}: no implemented enemy handler rows.");
-        return result;
-    }
-
-    private static int ParseHex(string value)
-    {
-        value = value.Trim();
-        if (value.StartsWith("$", StringComparison.Ordinal))
-            value = value[1..];
-        else if (value.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
-            value = value[2..];
-        return int.Parse(value, System.Globalization.NumberStyles.HexNumber,
-            System.Globalization.CultureInfo.InvariantCulture);
     }
 
     private static (string Kind, int Entries, string Catalog, string Atlas) BuildParts(

@@ -8,7 +8,7 @@ public sealed record RoomInteraction(
     byte ConditionMask, byte RoomFlagMask, byte RoomFlagValue, string Source);
 
 public sealed record RoomEnemy(
-    int Id, int SubId, int X, int Y, int Var03, bool Random,
+    int Id, int SubId, int X, int Y, int Var03, bool Random, int Flags,
     byte ConditionMask, byte RoomFlagMask, byte RoomFlagValue, string Source);
 
 public sealed record RoomPart(
@@ -244,11 +244,12 @@ public sealed class RoomObjectStreams
         var specificA = line.Contains("obj_SpecificEnemyA", StringComparison.Ordinal);
         var specificB = line.Contains("obj_SpecificEnemyB", StringComparison.Ordinal);
 
-        int id, subId, x, y, var03;
+        int id, subId, x, y, var03, flags;
         if (random)
         {
             if (values.Count < 3)
                 return;
+            flags = values[0];
             id = values[1];
             subId = values[2];
             x = y = -1;
@@ -258,6 +259,7 @@ public sealed class RoomObjectStreams
         {
             if (values.Count < 5)
                 return;
+            flags = _lastEnemyAFlags;
             id = values[0];
             subId = values[1];
             y = values[2];
@@ -269,6 +271,7 @@ public sealed class RoomObjectStreams
             if (values.Count >= 5)
             {
                 _lastEnemyAFlags = values[0];
+                flags = values[0];
                 id = values[1];
                 subId = values[2];
                 y = values[3];
@@ -276,6 +279,7 @@ public sealed class RoomObjectStreams
             }
             else if (values.Count >= 4)
             {
+                flags = _lastEnemyAFlags;
                 id = values[0];
                 subId = values[1];
                 y = values[2];
@@ -292,7 +296,7 @@ public sealed class RoomObjectStreams
             return;
         }
 
-        enemies.Add(new RoomEnemy(id, subId, x, y, var03, random,
+        enemies.Add(new RoomEnemy(id, subId, x, y, var03, random, flags,
             conditionMask, roomFlagMask, roomFlagValue, source));
     }
 

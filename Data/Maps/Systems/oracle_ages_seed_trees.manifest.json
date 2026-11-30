@@ -1,0 +1,19 @@
+{
+  "tool": "OracleAssetBuilder",
+  "format": 1,
+  "entry": "seed_trees",
+  "game": "ages",
+  "rows": 16,
+  "inputs": [
+    {
+      "path": "data/ages/seedTreeRefillData.s",
+      "sha256": "3b98666dc437446b27e38bc3189c7be3041873778850fd709ed88160502c7d93"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "Data/Maps/Systems/oracle_ages_seed_trees.tsv",
+      "sha256": "fe7db46a3992b5b27b045dabbf694344d1bfc29f16d82e8c9f9beea09d99cc6f"
+    }
+  ]
+}

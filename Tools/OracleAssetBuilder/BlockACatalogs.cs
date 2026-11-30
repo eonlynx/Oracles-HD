@@ -22,7 +22,6 @@ public static class BlockACatalogs
     public static void Build(OracleRepo repo, string mapsOutDir)
     {
         var pins = WriteSourcePins(repo, mapsOutDir);
-        var (bulkFiles, bulkBytes) = BulkAssetImport.Run(repo, mapsOutDir);
         var enemies = EnemyCatalog.Build(repo, mapsOutDir);
         var placements = WritePlacementCatalog(repo, mapsOutDir);
         var systems = WriteSystemTables(repo, mapsOutDir);
@@ -32,7 +31,6 @@ public static class BlockACatalogs
         var texts = WriteTextCatalog(repo, mapsOutDir);
         var (opcodes, macros) = WriteScriptCatalog(repo, mapsOutDir);
         Console.WriteLine($"  source pins {pins}");
-        Console.WriteLine($"  bulk assets {bulkFiles} files, {bulkBytes} bytes");
         Console.WriteLine($"  enemy rows  {enemies}");
         Console.WriteLine($"  placements  {placements} rows");
         Console.WriteLine($"  system data {systems} tables");
@@ -41,7 +39,7 @@ public static class BlockACatalogs
                           $"item {animations.Items}, interaction {animations.Interactions}");
         Console.WriteLine($"  text ids    {texts}");
         Console.WriteLine($"  script ops  {opcodes} opcodes, {macros} macros");
-        WriteCoverage(repo, mapsOutDir, bulkFiles, bulkBytes, enemies, placements,
+        WriteCoverage(repo, mapsOutDir, enemies, placements,
             systems, roomEffects, animations, texts, opcodes, macros);
     }
 
@@ -290,7 +288,7 @@ public static class BlockACatalogs
     }
 
     private static void WriteCoverage(OracleRepo repo, string mapsOutDir,
-        int bulkFiles, long bulkBytes, int enemies, int placements, int systems,
+        int enemies, int placements, int systems,
         int roomEffects, (int Enemies, int Parts, int Items, int Interactions) animations,
         int texts, int opcodes, int macros)
     {
@@ -301,7 +299,6 @@ public static class BlockACatalogs
             format = 1,
             entry = "blocka_coverage",
             game = repo.Game,
-            bulk = new { files = bulkFiles, bytes = bulkBytes },
             enemy_catalog_rows = enemies,
             object_stream_rows = placements,
             system_tables = systems,
@@ -369,50 +366,118 @@ public static class BlockACatalogs
 
     private static int WritePlacementCatalog(OracleRepo repo, string mapsOutDir)
     {
-        var source = Path.Combine(Environment.CurrentDirectory, "Data", "Oracle",
-            repo.Game, "objects", "room_object_streams.tsv");
-        if (!File.Exists(source))
-            throw new FileNotFoundException($"canonical placement stream missing: {source}");
-        var directory = Path.Combine(mapsOutDir, "Entities");
-        Directory.CreateDirectory(directory);
-        var output = Path.Combine(directory, $"oracle_{repo.Game}_object_streams.tsv");
-        File.Copy(source, output, true);
-        var rows = Math.Max(0, File.ReadLines(output).Count() - 1);
-        if (rows < 4000)
-            throw new InvalidDataException($"{output}: expected the full native object stream, got {rows} rows.");
+        var streams = new RoomObjectStreams(repo);
+        var output = Path.Combine(mapsOutDir, "Entities",
+            $"oracle_{repo.Game}_object_streams.tsv");
+        Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+        var builder = new StringBuilder();
+        builder.Append("group\troom\tkind\tid\tsubid\tx\ty\tvar03\trandom\t")
+            .Append("spawn_flags\tcondition_mask\troom_flag_mask\troom_flag_value\tsource\n");
+        var rows = 0;
+        for (var group = 0; group <= 7; group++)
+            for (var room = 0; room < 256; room++)
+            {
+                var data = streams.GetRoom(group, room);
+                foreach (var interaction in data.Interactions)
+                {
+                    builder.Append($"{group}\t0x{room:x2}\tinteraction\t")
+                        .Append($"0x{interaction.Id:x2}\t0x{interaction.SubId:x2}\t")
+                        .Append($"{interaction.X}\t{interaction.Y}\t{interaction.Var03}\t0\t0\t")
+                        .Append($"{interaction.ConditionMask}\t{interaction.RoomFlagMask}\t")
+                        .Append($"{interaction.RoomFlagValue}\t{interaction.Source}\n");
+                    rows++;
+                }
+                foreach (var enemy in data.Enemies)
+                {
+                    builder.Append($"{group}\t0x{room:x2}\tenemy\t0x{enemy.Id:x2}\t0x{enemy.SubId:x2}\t")
+                        .Append($"{enemy.X}\t{enemy.Y}\t{enemy.Var03}\t{(enemy.Random ? 1 : 0)}\t")
+                        .Append($"{enemy.Flags}\t{enemy.ConditionMask}\t{enemy.RoomFlagMask}\t")
+                        .Append($"{enemy.RoomFlagValue}\t{enemy.Source}\n");
+                    rows++;
+                }
+                foreach (var part in data.Parts)
+                {
+                    builder.Append($"{group}\t0x{room:x2}\tpart\t0x{part.Id:x2}\t0x{part.SubId:x2}\t")
+                        .Append($"{part.X}\t{part.Y}\t{part.Var03}\t0\t0\t")
+                        .Append($"{part.ConditionMask}\t{part.RoomFlagMask}\t")
+                        .Append($"{part.RoomFlagValue}\t{part.Source}\n");
+                    rows++;
+                }
+                foreach (var item in data.Items)
+                {
+                    builder.Append($"{group}\t0x{room:x2}\titem\t0x{item.Item:x2}\t0x00\t")
+                        .Append($"{item.X}\t{item.Y}\t0\t0\t{item.Flags}\t")
+                        .Append($"{item.ConditionMask}\t{item.RoomFlagMask}\t")
+                        .Append($"{item.RoomFlagValue}\t{item.Source}\n");
+                    rows++;
+                }
+            }
+
+        // Groups 6/7 alias 4/5 and the upstream raw stream also counts list
+        // terminators/headers. This catalog contains unique spawnable rows.
+        if (rows < 2000)
+            throw new InvalidDataException(
+                $"{output}: expected the unique native placements, got {rows} rows.");
+        File.WriteAllText(output, builder.ToString(), new UTF8Encoding(false));
         WriteManifest(Path.ChangeExtension(output, ".manifest.json"), repo.Game,
-            "object_streams", rows, new[] { source }, new[] { output }, repo);
+            "object_streams", rows,
+            new[]
+            {
+                Path.Combine(repo.Root, "objects", repo.Game, "mainData.s"),
+                Path.Combine(repo.Root, "objects", repo.Game, "enemyData.s"),
+            }, new[] { output }, repo);
         return rows;
     }
 
     private static int WriteSystemTables(OracleRepo repo, string mapsOutDir)
     {
-        var root = Path.Combine(Environment.CurrentDirectory, "Data", "Oracle", repo.Game);
-        var patterns = new[]
-        {
-            "ring", "seed", "harp", "dungeon", "inventory", "save", "treasure",
-            "item", "part", "shop", "gasha", "maple", "companion", "animal",
-        };
-        var files = Directory.EnumerateFiles(root, "*.tsv", SearchOption.AllDirectories)
-            .Where(path => patterns.Any(pattern =>
-                Path.GetFileName(path).Contains(pattern, StringComparison.OrdinalIgnoreCase)))
-            .OrderBy(path => path, StringComparer.Ordinal)
-            .ToArray();
+        var outputs = new List<(string Path, int Rows)>();
+        var dungeonDirectory = Path.Combine(mapsOutDir, "Dungeons");
+        new OracleDungeons(repo).WriteTables(repo, mapsOutDir);
+        var dungeonTable = OracleDungeons.DungeonTablePath(mapsOutDir, repo.Game);
+        outputs.Add((dungeonTable, Math.Max(0, File.ReadLines(dungeonTable).Count() - 1)));
+
+        var itemTable = ItemCatalog.Build(repo, mapsOutDir);
+        outputs.Add((itemTable.Path, itemTable.Rows));
+        var seedTable = SeedCatalog.Build(repo, mapsOutDir);
+        outputs.Add((seedTable.Path, seedTable.Rows));
 
         var output = Path.Combine(mapsOutDir, "Audit", $"oracle_{repo.Game}_system_tables.tsv");
         Directory.CreateDirectory(Path.GetDirectoryName(output)!);
         var builder = new StringBuilder();
         builder.Append("path\trows\tbytes\tsha256\n");
-        foreach (var path in files)
+        foreach (var (path, rows) in outputs.OrderBy(value => value.Path, StringComparer.Ordinal))
+            builder.Append($"{Path.GetRelativePath(Environment.CurrentDirectory, path).Replace('\\', '/')}\t")
+                .Append($"{rows}\t{new FileInfo(path).Length}\t{OracleRepo.Sha256(path)}\n");
+
+        // Also inventory the authoritative disassembly sources for systems that
+        // get their typed extractor in later blocks (rings, harp, save, shops).
+        var patterns = new[]
         {
-            var relative = Path.GetRelativePath(root, path).Replace('\\', '/');
-            builder.Append($"{relative}\t{Math.Max(0, File.ReadLines(path).Count() - 1)}\t")
+            "ring", "seed", "harp", "dungeon", "inventory", "save", "treasure",
+            "item", "part", "shop", "gasha", "maple", "companion", "animal",
+        };
+        var sourceFiles = new[] { repo.DataDir, Path.Combine(repo.Root, "objects", repo.Game),
+                Path.Combine(repo.Root, "constants", "common") }
+            .Where(Directory.Exists)
+            .SelectMany(dir => Directory.EnumerateFiles(dir, "*.s", SearchOption.TopDirectoryOnly))
+            .Where(path => patterns.Any(pattern =>
+                Path.GetFileName(path).Contains(pattern, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(path => path, StringComparer.Ordinal);
+        var sourceCount = 0;
+        foreach (var path in sourceFiles)
+        {
+            builder.Append($"{Path.GetRelativePath(repo.Root, path).Replace('\\', '/')}\t")
+                .Append($"{Math.Max(0, File.ReadLines(path).Count())}\t")
                 .Append($"{new FileInfo(path).Length}\t{OracleRepo.Sha256(path)}\n");
+            sourceCount++;
         }
+
         File.WriteAllText(output, builder.ToString(), new UTF8Encoding(false));
         WriteManifest(Path.ChangeExtension(output, ".manifest.json"), repo.Game,
-            "system_tables", files.Length, files, new[] { output }, repo);
-        return files.Length;
+            "system_tables", outputs.Count + sourceCount,
+            outputs.Select(value => value.Path).ToArray(), new[] { output }, repo);
+        return outputs.Count + sourceCount;
     }
 
     private static string WriteSourcePins(OracleRepo repo, string mapsOutDir)
