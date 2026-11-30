@@ -28,6 +28,8 @@ public static class BlockACatalogs
         var roomEffects = WriteRoomEffects(repo, mapsOutDir);
         new EnemyStatsTable(repo).WritePartTable(repo, mapsOutDir);
         var animations = BulkAnimationAtlas.Build(repo, mapsOutDir);
+        var treasures = TreasureAtlas.Build(repo, new InteractionSprites(repo),
+            Path.Combine(mapsOutDir, "Audit"), EntityAtlas.ResolveMapObjectsDir(mapsOutDir));
         var texts = WriteTextCatalog(repo, mapsOutDir);
         var (opcodes, macros) = WriteScriptCatalog(repo, mapsOutDir);
         Console.WriteLine($"  source pins {pins}");
@@ -37,10 +39,11 @@ public static class BlockACatalogs
         Console.WriteLine($"  room events {roomEffects} rows");
         Console.WriteLine($"  animations  enemy {animations.Enemies}, part {animations.Parts}, " +
                           $"item {animations.Items}, interaction {animations.Interactions}");
+        Console.WriteLine($"  treasures   {treasures} OAM sets");
         Console.WriteLine($"  text ids    {texts}");
         Console.WriteLine($"  script ops  {opcodes} opcodes, {macros} macros");
         WriteCoverage(repo, mapsOutDir, enemies, placements,
-            systems, roomEffects, animations, texts, opcodes, macros);
+            systems, roomEffects, animations, treasures, texts, opcodes, macros);
     }
 
     private static int WriteTextCatalog(OracleRepo repo, string mapsOutDir)
@@ -290,7 +293,7 @@ public static class BlockACatalogs
     private static void WriteCoverage(OracleRepo repo, string mapsOutDir,
         int enemies, int placements, int systems,
         int roomEffects, (int Enemies, int Parts, int Items, int Interactions) animations,
-        int texts, int opcodes, int macros)
+        int treasures, int texts, int opcodes, int macros)
     {
         var path = Path.Combine(mapsOutDir, "Audit", $"oracle_{repo.Game}_blocka_coverage.json");
         var coverage = new
@@ -310,6 +313,7 @@ public static class BlockACatalogs
                 item = animations.Items,
                 interaction = animations.Interactions,
             },
+            treasure_animations = treasures,
             text_ids = texts,
             script_opcodes = opcodes,
             script_macros = macros,

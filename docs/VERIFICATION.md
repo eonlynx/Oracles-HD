@@ -221,11 +221,10 @@ The map row for the hosted enemy contains
 `oracleOctorok;...;oracle_ages_p18_00;...;oracle_ages_e09_01_d0..d3`.
 Unsupported enemies still emit `oracleSprite`.
 
-### 4.2 Block B spawn implementation (2026-11-30)
+### 4.2 Block B spawn verification (2026-11-30)
 
-Block B is implemented but **live verification is deferred** at the user's
-request; do not report it closed until the checks below are run with the
-executable.
+Block B is implemented and live-verified. The interaction component is wired,
+but actual NPC dialogue/script dispatch remains Block D.
 
 Build:
 
@@ -252,21 +251,33 @@ Across all 517 regenerated maps: **563 enemies, 226 items, 126 parts, 496
 NPC/interactions**. The template list is
 `oracleEnemy, oracleItem, oraclePart, oracleSprite, oracleTimePortal, oracleWarp`.
 
-Runtime checks still required:
+Live evidence:
 
-- every `oracleEnemy` spawns with the imported frame set, shadow, body,
-  hittable/damage/pushable components;
-- `conditionMask`/`roomFlagMask`/`roomFlagValue` hide gated placements;
-- random enemies appear at their provisional room-centre positions (native RNG
-  is Block C);
+| Capture | Position | Shows |
+|---|---|---|
+| `blockb_enemies.png` | `1450,400` | Maku area: surface enemies, NPCs, native shadows, Y-sort with Link |
+| `blockb_items2.png` | `2170,688` | treasure shield/seed items on the ledge and an Octorok |
+| `blockb_part.png` | `1450,672` | part `$5a`, treasure items, NPCs and Link overlap |
+
+Checks confirmed:
+
+- multiple surface species spawn with imported frames and native shadows;
+- `oracleItem` now resolves treasure ids through
+  `treasureObjectData.s` -> interaction `$60` OAM; 96 treasure sets composed;
+- `oraclePart` `$5a` renders with its real frame;
 - NPC `oracleSprite` objects expose `InteractComponent`;
-- parts/items render with their imported atlases.
+- Octoroks now select all four native cardinal animations (native order
+  `DIR_UP/RIGHT/DOWN/LEFT`; runtime left/up/right/down maps to `{3,0,1,2}`),
+  so they no longer stay facing up;
+- `Random` enemies are relocated to the nearest non-solid cell instead of
+  always using the room centre;
+- no crash from the atlas loader after switching to shelf packing (the old
+  global-height pack produced a 2048x131072 texture; the new interaction atlas
+  is 2048x4096).
 
-Known Block B gap: the 226 `oracleItem` placements use treasure ids, but the
-treasure-object OAM/palette mapping (`treasureObjectData.s`/`treasureDisplayData.s`)
-is not imported yet. Only itemData-backed animations render today; the rest
-remain invisible until that mapping lands. This must be closed before calling
-Block B fully green.
+Known remaining Block B/B-D boundary: pressing interact does not open a
+dialogue yet because script/text dispatch is Block D. Random enemies still use
+the nearest-walkable fallback until Block C's native 256-draw RNG.
 
 ### Screenshot harness
 

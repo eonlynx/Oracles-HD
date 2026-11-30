@@ -547,11 +547,27 @@ public sealed class InteractionSprites
         var lines = File.ReadAllLines(path);
         string? pendingSubidLabel = null;
         var pendingSubidValues = new List<InteractionGraphics>();
+        var emptySubidLabels = new List<string>();
 
         void FlushSubid()
         {
-            if (pendingSubidLabel != null && pendingSubidValues.Count > 0)
-                _subidData[pendingSubidLabel] = new List<InteractionGraphics>(pendingSubidValues);
+            if (pendingSubidLabel != null)
+            {
+                if (pendingSubidValues.Count > 0)
+                {
+                    var rows = new List<InteractionGraphics>(pendingSubidValues);
+                    _subidData[pendingSubidLabel] = rows;
+                    // Empty labels share the address (and rows) of the next
+                    // non-empty subid table in the source.
+                    foreach (var empty in emptySubidLabels)
+                        _subidData[empty] = rows;
+                    emptySubidLabels.Clear();
+                }
+                else
+                {
+                    emptySubidLabels.Add(pendingSubidLabel);
+                }
+            }
             pendingSubidLabel = null;
             pendingSubidValues.Clear();
         }

@@ -52,21 +52,26 @@ deterministic palette-0 placeholder until Block D applies the room palette.
 `ENEMY_MAPPING.md` remains the per-ID classification; `FULL_PORT_PLAN.md`
 supersedes older coverage counts where they disagree.
 
-### Block B implementation (live verification pending)
+### Block B complete and verified (2026-11-30)
 
 - `ObjOracleEnemy` is the generic native host: body, draw, shadow, hittable,
   damage, pushable and catalog-driven animation. `oracleEnemy` is emitted for
-  every enemy with a stat row; random enemies use a provisional room-centre
-  position until Block C's native RNG.
-- `ObjOracleSprite` now exposes `InteractComponent` for NPCs.
+  every enemy with a stat row; `Random` enemies are relocated to the nearest
+  walkable cell until Block C ports the native 256-draw RNG.
+- `ObjOracleSprite` exposes `InteractComponent` for NPCs.
 - `ObjOracleProp` renders part/item catalog frames with native draw/shadow.
-- Static coverage after regenerating all maps: 563 enemy, 226 item, 126 part
-  and 496 NPC/interaction placements.
-- Build is green, but **live gameplay verification is deferred** at the user's
-  request. Known gap: treasure ids are not yet mapped to
-  `treasureObjectData` OAM, so most `oracleItem` placements are invisible.
+- Treasure ids are resolved through `treasureObjectData.s` -> interaction `$60`
+  OAM (96 sets); all 226 `oracleItem` placements have real frames.
+- Octoroks use all four native cardinal animations; the previous “always up”
+  bug was the single-animation runtime loader.
+- The atlas packer now uses shelf packing; the old 2048x131072 interaction
+  texture that crashed the GPU loader is now 2048x4096.
+- Static coverage: 563 enemy, 226 item, 126 part and 496 NPC/interaction
+  placements. Live captures verified enemies, items, part `$5a`, shadows and
+  Y-sort in g0.
 
-The next gate is live Block B verification, then **Block C (literal AI/combat)**.
+Remaining boundary: NPC dialogue/script dispatch is Block D. Next is **Block C
+(literal AI/combat, starting with Octorok and surface fauna)**.
 
 ## 1. Engine and platform
 

@@ -3,7 +3,7 @@
   "format": 1,
   "entry": "interaction_animations",
   "game": "ages",
-  "rows": 5017,
+  "rows": 5901,
   "inputs": [
     {
       "path": "data/ages/interactionAnimations.s",
@@ -21,15 +21,15 @@
   "outputs": [
     {
       "path": "Data/Maps/Audit/oracle_ages_interaction_animations.tsv",
-      "sha256": "3bf95913dca8478fc0f79f7b86547961e5abaf21d7b4d0caca9ac320b46e6f97"
+      "sha256": "25d84c5b0e009d62689a8b246bb69eba4fc3431f07887d34c2ad1179cd9949b9"
     },
     {
       "path": "Data/Map Objects/oracle_ages_interaction_animations.png",
-      "sha256": "29dad7ad37037d621a39ff6c0b44cd0c9fb73d616601f4c74857ef309ad087b1"
+      "sha256": "3688f5f08b4e56a6d8bdb9d4192f8eddffff5c0a50b0902960e560f769380eee"
     },
     {
       "path": "Data/Map Objects/oracle_ages_interaction_animations.atlas",
-      "sha256": "9763dda53c9038e5d1adeacea4c245ba245d82d4d8ef2f70c89a61e7fbcdd921"
+      "sha256": "1dba37c050bc015bd8aca215d62e515923d4d72d832968a7f64b565d7c095694"
     }
   ]
 }

@@ -25,11 +25,11 @@
     },
     {
       "path": "Data/Map Objects/oracle_ages_part_animations.png",
-      "sha256": "f3e61bcd14885354b1685793396eae90cfddd51494caede89009e5093a31330f"
+      "sha256": "6ddfc47eefc880a8a6834bace40d962525d8c2e0203f216ab81c15b155e4f034"
     },
     {
       "path": "Data/Map Objects/oracle_ages_part_animations.atlas",
-      "sha256": "ecce686268ee7b8682e4754b3e380368af0742d9e438f66cbcc746114eb5f106"
+      "sha256": "deccfaf6e243486559f7571fa03d386162c7702bd908e9e7012e3f566e7c53fa"
     }
   ]
 }

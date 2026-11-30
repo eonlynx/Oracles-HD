@@ -11,8 +11,9 @@
     "enemy": 535,
     "part": 285,
     "item": 12,
-    "interaction": 5017
+    "interaction": 5901
   },
+  "treasure_animations": 96,
   "text_ids": 2824,
   "script_opcodes": 125,
   "script_macros": 110

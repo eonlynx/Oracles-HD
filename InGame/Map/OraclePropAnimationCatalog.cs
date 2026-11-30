@@ -45,8 +45,8 @@ namespace ProjectZ.InGame.Map
             _loaded = true;
             _parts = Load(Path.Combine(Values.PathMapsFolder, "Audit",
                 "oracle_ages_part_animations.tsv"));
-            _items = Load(Path.Combine(Values.PathMapsFolder, "Audit",
-                "oracle_ages_item_animations.tsv"));
+            _items = LoadTreasures(Path.Combine(Values.PathMapsFolder, "Audit",
+                "oracle_ages_treasure_animations.tsv"));
         }
 
         private static Dictionary<int, AnimationSet> Load(string path)
@@ -64,6 +64,31 @@ namespace ProjectZ.InGame.Map
                 var animation = int.Parse(cells[1], CultureInfo.InvariantCulture);
                 if (animation != 0 || result.ContainsKey(id))
                     continue;
+                var frames = cells[2].Split(',', StringSplitOptions.RemoveEmptyEntries);
+                var durations = Array.ConvertAll(
+                    cells[3].Split(',', StringSplitOptions.RemoveEmptyEntries),
+                    value => int.Parse(value, CultureInfo.InvariantCulture));
+                var offset = new Vector2(
+                    int.Parse(cells[4], CultureInfo.InvariantCulture),
+                    int.Parse(cells[5], CultureInfo.InvariantCulture));
+                var loop = int.Parse(cells[6], CultureInfo.InvariantCulture);
+                result[id] = new AnimationSet(frames, durations, offset, loop);
+            }
+            return result;
+        }
+
+        private static Dictionary<int, AnimationSet> LoadTreasures(string path)
+        {
+            var result = new Dictionary<int, AnimationSet>();
+            if (!File.Exists(path))
+                return result;
+            var lines = File.ReadAllLines(path);
+            for (var i = 1; i < lines.Length; i++)
+            {
+                var cells = lines[i].Split('\t');
+                if (cells.Length < 7)
+                    continue;
+                var id = ParseHex(cells[0]);
                 var frames = cells[2].Split(',', StringSplitOptions.RemoveEmptyEntries);
                 var durations = Array.ConvertAll(
                     cells[3].Split(',', StringSplitOptions.RemoveEmptyEntries),

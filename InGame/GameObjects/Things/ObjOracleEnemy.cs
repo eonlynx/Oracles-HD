@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Xna.Framework;
+using ProjectZ.Base;
 using ProjectZ.InGame.GameObjects.Base;
 using ProjectZ.InGame.GameObjects.Base.CObjects;
 using ProjectZ.InGame.GameObjects.Base.Components;
@@ -14,27 +15,39 @@ namespace ProjectZ.InGame.GameObjects.Things
     /// Generic Oracle enemy host. It consumes the Block A enemy and animation
     /// catalogs and wires every species to the native DX-HD body/draw/shadow/
     /// hittable/damage/pushable components. Species AI is Block C; this host
-    /// provides the shared spawn, wander and damage skeleton.
+    /// provides the shared spawn, wander, cardinal animation and damage skeleton.
     /// </summary>
     internal class ObjOracleEnemy : GameObject
     {
+        // Native direction values are DIR_UP=0, DIR_RIGHT=1, DIR_DOWN=2,
+        // DIR_LEFT=3 (oracles-disasm bank0 convertAngleToDirection). Engine
+        // directions are left/up/right/down (AnimationHelper.DirectionOffset).
+        private static readonly int[] DirectionToNativeAnimation = { 3, 0, 1, 2 };
+
         private readonly BodyComponent _body;
         private readonly AiComponent _ai;
         private readonly AiDamageState _damageState;
         private readonly CSprite _sprite;
-        private readonly DictAtlasEntry[] _frames;
-        private readonly int[] _durations;
-        private readonly int _loopStart;
+        private readonly OracleEnemyAnimationCatalog.AnimationSet[] _animations;
+        private readonly DictAtlasEntry[][] _framesByAnimation;
+        private readonly int[][] _durationsByAnimation;
+        private readonly int[] _loopByAnimation;
         private readonly int _id;
         private readonly int _subId;
         private readonly int _roomFlagMask;
         private readonly int _roomFlagValue;
         private readonly int _conditionMask;
+        private readonly bool _random;
 
+        private DictAtlasEntry[] _frames;
+        private int[] _durations;
+        private int _loopStart;
+        private int _animation;
         private int _frame;
         private float _elapsed;
         private float _wanderTime;
         private int _direction;
+        private int _lastLives;
 
         public ObjOracleEnemy(Map.Map map, int posX, int posY, int id, int subId,
             int health, int damage, int radiusY, int radiusX, int random,
@@ -46,31 +59,47 @@ namespace ProjectZ.InGame.GameObjects.Things
             _conditionMask = conditionMask;
             _roomFlagMask = roomFlagMask;
             _roomFlagValue = roomFlagValue;
+            _random = random != 0;
 
-            if (!OracleEnemyAnimationCatalog.TryGet(id, subId, out var animation))
+            if (!OracleEnemyAnimationCatalog.TryGet(id, subId, out var animations))
             {
                 IsDead = true;
                 return;
             }
-
-            var loaded = new System.Collections.Generic.List<DictAtlasEntry>();
-            foreach (var frameId in animation.FrameIds)
+            _animations = animations;
+            _framesByAnimation = new DictAtlasEntry[animations.Length][];
+            _durationsByAnimation = new int[animations.Length][];
+            _loopByAnimation = new int[animations.Length];
+            for (var i = 0; i < animations.Length; i++)
             {
-                var frame = Resources.GetSprite(frameId);
-                if (frame != null)
-                    loaded.Add(frame);
+                var set = animations[i];
+                if (set == null)
+                    continue;
+                var loaded = new System.Collections.Generic.List<DictAtlasEntry>();
+                foreach (var frameId in set.FrameIds)
+                {
+                    var frame = Resources.GetSprite(frameId);
+                    if (frame != null)
+                        loaded.Add(frame);
+                }
+                if (loaded.Count == 0)
+                    continue;
+                _framesByAnimation[i] = loaded.ToArray();
+                _durationsByAnimation[i] = set.Durations;
+                _loopByAnimation[i] = Math.Clamp(set.LoopStart, 0, loaded.Count - 1);
             }
-            if (loaded.Count == 0)
+            if (_framesByAnimation.Length == 0 || _framesByAnimation[0] == null)
             {
                 IsDead = true;
                 return;
             }
-            _frames = loaded.ToArray();
-            _durations = animation.Durations;
-            _loopStart = Math.Clamp(animation.LoopStart, 0, _frames.Length - 1);
+            _frames = _framesByAnimation[0];
+            _durations = _durationsByAnimation[0];
+            _loopStart = _loopByAnimation[0];
 
+            var first = _animations[0];
             EntityPosition = new CPosition(posX + 8, posY + 8, 0);
-            _sprite = new CSprite(_frames[0], EntityPosition, animation.Offset);
+            _sprite = new CSprite(_frames[0], EntityPosition, first.Offset);
 
             var bodyRadiusY = Math.Max(2, radiusY);
             var bodyRadiusX = Math.Max(2, radiusX);
@@ -87,11 +116,11 @@ namespace ProjectZ.InGame.GameObjects.Things
                 Drag = 0.85f,
             };
 
-            var minX = Math.Min((int)animation.Offset.X, -bodyRadiusX);
-            var minY = Math.Min((int)animation.Offset.Y, -bodyRadiusY * 2 - 3);
-            var maxX = Math.Max((int)animation.Offset.X + _frames[0].SourceRectangle.Width,
+            var minX = Math.Min((int)first.Offset.X, -bodyRadiusX);
+            var minY = Math.Min((int)first.Offset.Y, -bodyRadiusY * 2 - 3);
+            var maxX = Math.Max((int)first.Offset.X + _frames[0].SourceRectangle.Width,
                 bodyRadiusX);
-            var maxY = Math.Max((int)animation.Offset.Y + _frames[0].SourceRectangle.Height, 1);
+            var maxY = Math.Max((int)first.Offset.Y + _frames[0].SourceRectangle.Height, 1);
             EntitySize = new Rectangle(minX, minY, maxX - minX, maxY - minY);
 
             var idle = new AiState(UpdateBrain) { Init = InitBrain };
@@ -126,8 +155,6 @@ namespace ProjectZ.InGame.GameObjects.Things
             AddComponent(UpdateComponent.Index, new UpdateComponent(Update));
         }
 
-        private int _lastLives;
-
         public override void Init()
         {
             base.Init();
@@ -140,7 +167,14 @@ namespace ProjectZ.InGame.GameObjects.Things
                 return;
             }
 
+            if (_random && !PlaceRandom())
+            {
+                IsDead = true;
+                return;
+            }
+
             _direction = Game1.RandomNumber.Next(0, 4);
+            SetAnimation(AnimationForDirection(_direction));
             _wanderTime = Game1.RandomNumber.Next(400, 1200);
         }
 
@@ -163,6 +197,31 @@ namespace ProjectZ.InGame.GameObjects.Things
             return true;
         }
 
+        private bool PlaceRandom()
+        {
+            // Native random enemies use a 256-draw RNG placement pass. Until
+            // Block C ports that pass, choose the nearest walkable cell so a
+            // random enemy never spawns inside a wall or solid tile.
+            var origin = EntityPosition.Position;
+            for (var radius = 0; radius <= 6; radius++)
+                for (var dy = -radius; dy <= radius; dy++)
+                    for (var dx = -radius; dx <= radius; dx++)
+                    {
+                        if (Math.Abs(dx) != radius && Math.Abs(dy) != radius)
+                            continue;
+                        var candidate = new Vector2(origin.X + dx * 16, origin.Y + dy * 16);
+                        var box = new RectangleF(
+                            candidate.X + _body.OffsetX,
+                            candidate.Y + _body.OffsetY,
+                            _body.Width, _body.Height);
+                        if (Map.IsSolid(box))
+                            continue;
+                        EntityPosition.Set(candidate);
+                        return true;
+                    }
+            return false;
+        }
+
         private void InitBrain()
         {
             _body.VelocityTarget = Vector2.Zero;
@@ -175,7 +234,30 @@ namespace ProjectZ.InGame.GameObjects.Things
                 return;
             _wanderTime = Game1.RandomNumber.Next(600, 1600);
             _direction = Game1.RandomNumber.Next(0, 4);
+            SetAnimation(AnimationForDirection(_direction));
             _body.VelocityTarget = AnimationHelper.DirectionOffset[_direction] * 0.35f;
+        }
+
+        private int AnimationForDirection(int direction)
+        {
+            if (_animations.Length >= 4)
+                return DirectionToNativeAnimation[direction];
+            return 0;
+        }
+
+        private void SetAnimation(int animation)
+        {
+            if (animation < 0 || animation >= _framesByAnimation.Length ||
+                _framesByAnimation[animation] == null || _framesByAnimation[animation].Length == 0)
+                animation = 0;
+            _animation = animation;
+            _frames = _framesByAnimation[animation];
+            _durations = _durationsByAnimation[animation];
+            _loopStart = _loopByAnimation[animation];
+            _frame = 0;
+            _elapsed = 0;
+            _sprite.SetSprite(_frames[0]);
+            _sprite.DrawOffset = _animations[animation].Offset;
         }
 
         private void Update()

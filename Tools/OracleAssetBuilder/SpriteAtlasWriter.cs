@@ -31,26 +31,36 @@ public sealed class SpriteAtlasWriter
             return;
         }
 
-        var maxWidth = _entries.Values.Max(image => image.Width);
-        var maxHeight = _entries.Values.Max(image => image.Height);
-        var cellWidth = maxWidth + 1;
-        var cellHeight = maxHeight + 1;
-        var columns = Math.Max(1, Math.Min(_entries.Count, 2048 / cellWidth));
-        var rows = (_entries.Count + columns - 1) / columns;
-
-        var width = NextPowerOfTwo(columns * cellWidth);
-        var height = NextPowerOfTwo(rows * cellHeight);
-        var atlas = new RgbaImage(width, height);
+        // Shelf packing with per-row height. A single tall interaction frame
+        // must not force every 16x16 frame into a huge cell (that produced a
+        // 2048x131072 texture and crashed the GPU loader).
+        var maxWidth = Math.Max(2048, NextPowerOfTwo(
+            _entries.Values.Max(image => image.Width)));
         var positions = new Dictionary<string, (int X, int Y)>(StringComparer.Ordinal);
-
-        var index = 0;
+        var x = 0;
+        var y = 0;
+        var rowHeight = 0;
         foreach (var pair in _entries)
         {
-            var x = index % columns * cellWidth;
-            var y = index / columns * cellHeight;
+            var image = pair.Value;
+            if (x > 0 && x + image.Width > maxWidth)
+            {
+                x = 0;
+                y += rowHeight;
+                rowHeight = 0;
+            }
             positions[pair.Key] = (x, y);
-            atlas.CopyFrom(pair.Value, x, y);
-            index++;
+            x += image.Width;
+            rowHeight = Math.Max(rowHeight, image.Height);
+        }
+
+        var width = NextPowerOfTwo(maxWidth);
+        var height = NextPowerOfTwo(Math.Max(1, y + rowHeight));
+        var atlas = new RgbaImage(width, height);
+        foreach (var pair in _entries)
+        {
+            var position = positions[pair.Key];
+            atlas.CopyFrom(pair.Value, position.X, position.Y);
         }
 
         Png.SaveRgba(pngPath, atlas);

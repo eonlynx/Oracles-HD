@@ -15,10 +15,9 @@ public static class EnemyAtlas
     private static Dictionary<(int, int), EnemySprite[]>? _directionalCache;
     private static string? _cacheKey;
 
-    // Our runtime direction order is left, up, right, down. The native
-    // enemyAnimations.s entries render as right, down, left, up (verified
-    // against the exported frames; ooa-godot labels them up/right/down/left).
-    private static readonly int[] DirectionAnimationIndex = { 2, 3, 0, 1 };
+    // Native direction order is DIR_UP=0, DIR_RIGHT=1, DIR_DOWN=2, DIR_LEFT=3
+    // (bank0 convertAngleToDirection). Runtime order is left/up/right/down.
+    private static readonly int[] DirectionAnimationIndex = { 3, 0, 1, 2 };
 
     public static string FileStem(string game) => $"oracle_{game}_enemies";
     public static string PngPath(string mapsOutDir, string game) =>
